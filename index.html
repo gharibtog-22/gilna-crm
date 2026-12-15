@@ -1,0 +1,3002 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="blue">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#070D19">
+<title>سامانه CRM و اسکریپت زنده تماس گیلنا</title>
+<style id="dynamicFontsStyle"></style>
+<style>
+/* ==========================================================================
+   ۱. متغیرهای فونت و سه تم کاملاً تاریک (آبی، طلایی، بنفش)
+   ========================================================================== */
+:root,html[data-theme="blue"]{
+  --font-body: Tahoma, 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-title: Tahoma, 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-brand: Tahoma, 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --bg:#070D19;
+  --surface:#0F172A;
+  --surface2:#162238;
+  --input:#0B1324;
+  --border:#233354;
+  --text:#F1F5F9;
+  --muted:#94A3B8;
+  --accent:#38BDF8;
+  --accent2:#2563EB;
+  --accent-soft:rgba(56,189,248,0.14);
+  --accent-line:rgba(56,189,248,0.55);
+  --danger:#F87171;
+  --danger-bg:rgba(248,113,113,0.13);
+  --success:#34D399;
+  --success-bg:rgba(52,211,153,0.14);
+  --warn:#FBBF24;
+  --warn-bg:rgba(251,191,36,0.12);
+  --radius:14px;
+}
+html[data-theme="gold"]{
+  --bg:#0B0A08;
+  --surface:#161410;
+  --surface2:#211D16;
+  --input:#100E0B;
+  --border:#3A3122;
+  --text:#FAF7F0;
+  --muted:#B5A992;
+  --accent:#F5C542;
+  --accent2:#D99B16;
+  --accent-soft:rgba(245,197,66,0.14);
+  --accent-line:rgba(245,197,66,0.55);
+}
+html[data-theme="purple"]{
+  --bg:#0B0814;
+  --surface:#151024;
+  --surface2:#201836;
+  --input:#0F0B1B;
+  --border:#36285A;
+  --text:#F5F3FF;
+  --muted:#A89EC9;
+  --accent:#C084FC;
+  --accent2:#7C3AED;
+  --accent-soft:rgba(192,132,252,0.15);
+  --accent-line:rgba(192,132,252,0.55);
+}
+
+/* ==========================================================================
+   ۲. پایه Mobile-First و جلوگیری کامل از اسکرول افقی
+   ========================================================================== */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;padding:0;width:100%;max-width:100vw;
+  background:var(--bg);color:var(--text);
+  font-family:var(--font-body);font-size:15px;line-height:1.75;
+  overflow-x:hidden;color-scheme:dark;
+}
+button,input,select,textarea{font-family:inherit;font-size:16px;color:var(--text)}
+button{touch-action:manipulation;cursor:pointer;border:none;outline:none}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px}
+
+/* آیکون‌های SVG رنگی و سه‌بعدی بزرگ */
+.ico3d{
+  width:24px;height:24px;flex-shrink:0;vertical-align:middle;
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,0.48));
+  transition:transform .16s ease;
+}
+.ico3d-sm{width:24px;height:24px;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.42))}
+.ico3d-nav{width:28px;height:28px;filter:drop-shadow(0 3px 5px rgba(0,0,0,0.5))}
+.ico3d-head{width:30px;height:30px;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.52))}
+.ico3d-lg{width:40px;height:40px;filter:drop-shadow(0 5px 8px rgba(0,0,0,0.55))}
+.ico3d-xl{width:52px;height:52px;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.6))}
+.pause-tag .ico3d-sm{width:17px;height:17px}
+button:active .ico3d,a:active .ico3d{transform:scale(0.92)}
+
+/* ==========================================================================
+   ۳. هدر و ناوبری بالا (دسکتاپ - ۴ تب)
+   ========================================================================== */
+.app-header{
+  position:sticky;top:0;z-index:50;
+  background:rgba(10,15,28,0.94);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:10px 14px;
+}
+.header-inner{
+  max-width:1320px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-title{font-family:var(--font-brand);font-size:16px;font-weight:700;line-height:1.2}
+.brand-sub{font-size:11px;color:var(--muted)}
+
+.desktop-nav{display:none;gap:6px}
+.desktop-nav button{
+  padding:8px 14px;border-radius:11px;background:transparent;color:var(--muted);
+  font-size:14px;font-weight:600;min-height:46px;transition:.2s;
+  display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
+}
+.desktop-nav button.active{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent)}
+
+.header-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.theme-btn{
+  width:38px;height:38px;border-radius:50%;border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;background:var(--surface2);transition:.2s;
+}
+.theme-btn.active{border-color:var(--accent);transform:scale(1.08)}
+.dot{width:17px;height:17px;border-radius:50%;box-shadow:inset 0 2px 3px rgba(255,255,255,0.45),0 2px 4px rgba(0,0,0,0.5)}
+.dot-blue{background:linear-gradient(135deg,#38BDF8,#1D4ED8)}
+.dot-gold{background:linear-gradient(135deg,#FDE047,#B45309)}
+.dot-purple{background:linear-gradient(135deg,#E879F9,#6D28D9)}
+.tool-chip{
+  min-height:46px;padding:6px 11px;border-radius:11px;background:var(--surface2);
+  border:1px solid var(--border);font-size:13px;font-weight:600;color:var(--text);
+  display:inline-flex;align-items:center;gap:6px;
+}
+.tool-chip.accent{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+
+/* ==========================================================================
+   ۴. کانتینر اصلی، نوار پرش مراحل و چیدمان دو‌ستونه دسکتاپ
+   ========================================================================== */
+.container{max-width:1320px;margin:0 auto;padding:14px 12px 124px}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+
+.stage-strip{
+  display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;margin-bottom:8px;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+.stage-strip::-webkit-scrollbar{display:none}
+.stage-pill{
+  flex:0 0 auto;min-height:46px;padding:6px 13px;border-radius:22px;
+  background:var(--surface);border:1px solid var(--border);color:var(--muted);
+  font-size:13px;font-weight:600;
+}
+
+.script-layout{display:block}
+.desktop-sidebar{display:none}
+
+/* ==========================================================================
+   ۵. کارت‌ها، خطوط جداکننده گرادیان نوری و ساختار سؤال و پاسخ زیر هم
+   ========================================================================== */
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:14px;margin-bottom:22px;position:relative;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.08), 0 10px 26px rgba(0,0,0,0.32);
+}
+#leadForm .card:not(:last-child)::after{
+  content:'';position:absolute;bottom:-12px;left:12%;right:12%;height:1px;
+  background:linear-gradient(90deg, transparent 0%, var(--border) 22%, var(--accent-line) 50%, var(--border) 78%, transparent 100%);
+  pointer-events:none;
+}
+.stage-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:12px;padding-bottom:9px;border-bottom:1px solid var(--border);flex-wrap:wrap;
+}
+.stage-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--font-title);font-size:15px;font-weight:700;color:var(--accent);
+}
+.stage-num{
+  width:28px;height:28px;border-radius:9px;background:var(--accent-soft);color:var(--accent);
+  display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;
+}
+
+.counselor-bar{
+  display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;
+  background:var(--surface2);border:1px solid var(--border);border-radius:12px;
+  padding:11px;margin-bottom:12px;
+}
+
+.qa-block{
+  background:rgba(255,255,255,0.018);
+  border:1px solid rgba(255,255,255,0.06);
+  border-radius:12px;padding:11px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.qa-divider{
+  position:relative;height:1px;margin:16px 0;
+  background:linear-gradient(90deg, transparent 0%, var(--border) 20%, var(--accent-line) 50%, var(--border) 80%, transparent 100%);
+}
+.qa-divider::after{
+  content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:6px;height:6px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 8px var(--accent);
+}
+
+.script-line,.bridge-line{
+  background:var(--surface2);border-right:3px solid var(--accent);
+  border-radius:10px;padding:10px 12px;margin-bottom:10px;
+  font-size:14px;line-height:1.95;
+}
+.script-line:last-child,.bridge-line:last-child{margin-bottom:0}
+.bridge-line{border-right-color:var(--warn);background:rgba(251,191,36,0.07)}
+.hide-scripts .script-line,.hide-scripts .bridge-line,.hide-scripts .warn-box{display:none}
+
+.bridge-tag{
+  display:inline-flex;align-items:center;gap:4px;background:var(--accent-soft);color:var(--accent);
+  font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:6px;margin-left:5px;
+}
+.pause-tag{
+  display:inline-flex;align-items:center;gap:4px;background:rgba(251,191,36,0.16);color:var(--warn);
+  font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:6px;margin:0 4px;vertical-align:middle;
+}
+.dyn-var{
+  display:inline-block;background:rgba(56,189,248,0.18);color:var(--accent);
+  border:1px dashed var(--accent);padding:0 6px;border-radius:6px;font-weight:700;
+}
+
+.warn-box{
+  background:var(--danger-bg);border:1px solid rgba(248,113,113,0.42);color:#FECACA;
+  border-radius:11px;padding:10px 12px;font-size:13px;margin-top:9px;
+  display:flex;align-items:flex-start;gap:9px;line-height:1.75;
+}
+
+.field-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.field label{
+  display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);
+  margin-bottom:5px;font-weight:600;
+}
+.field input,.field select,.field textarea{
+  width:100%;min-height:48px;padding:10px 12px;border-radius:10px;
+  background:var(--input);border:1px solid var(--border);color:var(--text);outline:none;transition:.2s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+.field textarea{min-height:88px;resize:vertical}
+
+/* چیپ‌های انتخابی */
+.chip-group{display:flex;flex-wrap:wrap;gap:8px}
+.chip-btn{
+  min-height:46px;padding:8px 14px;border-radius:11px;background:var(--input);
+  border:1px solid var(--border);color:var(--text);font-size:14px;font-weight:600;transition:.15s;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.chip-btn.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+
+/* کارت‌های انتخاب شخصیت (جنگل و کویر) */
+.dual-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice-card{
+  min-height:112px;padding:12px;border-radius:13px;background:var(--input);
+  border:1.5px solid var(--border);text-align:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:.2s;
+}
+.choice-card.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+
+/* باکس استاندارد ۲۴ ساعته ست کردن زمان مشاوره (ضد سرریز برای اندروید) */
+form,.card,.qa-block,.field,.time-box,.time-grid-ltr,.stepper{
+  min-width:0;max-width:100%;box-sizing:border-box;
+}
+.time-box{
+  width:100%;max-width:100%;overflow:hidden;
+  background:var(--input);border:1px solid var(--border);border-radius:12px;
+  padding:10px;display:flex;flex-direction:column;gap:10px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.time-box select{
+  width:100%;max-width:100%;min-height:44px;
+}
+.time-grid-ltr{
+  display:grid;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr);
+  align-items:center;gap:4px;direction:ltr;width:100%;max-width:100%;
+}
+.time-col{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;width:100%}
+.time-col-lbl{font-size:12px;color:var(--muted);font-weight:600}
+.stepper{
+  display:grid;grid-template-columns:34px minmax(0,1fr) 34px;
+  align-items:center;gap:2px;
+  background:var(--surface2);padding:4px;border-radius:10px;border:1px solid var(--border);
+  width:100%;max-width:100%;min-width:0;
+}
+.step-btn{
+  width:34px;height:36px;padding:0;border-radius:8px;background:var(--surface);
+  border:1px solid var(--border);color:var(--accent);font-size:18px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.step-btn:active{background:var(--accent-soft);transform:scale(0.95)}
+.step-val{
+  font-size:16px;font-weight:700;text-align:center;
+  font-variant-numeric:tabular-nums;color:var(--text);min-width:0;overflow:hidden;
+}
+.time-sep{
+  font-size:18px;font-weight:700;color:var(--accent);
+  text-align:center;padding-top:18px;line-height:1;user-select:none;
+}
+.time-preview{
+  width:100%;font-size:13.5px;color:var(--accent);text-align:center;
+  background:var(--accent-soft);border:1px solid var(--accent-line);
+  padding:8px 10px;border-radius:999px;font-weight:700;
+}
+
+/* دکمه‌های عملیاتی */
+.btn-primary{
+  width:100%;min-height:52px;padding:12px 18px;border-radius:12px;
+  background:linear-gradient(135deg,var(--accent2),var(--accent));
+  color:#070D19;font-size:16px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 6px 18px rgba(37,99,235,0.28);
+}
+.btn-secondary{
+  min-height:46px;padding:10px 14px;border-radius:11px;background:var(--surface2);
+  border:1px solid var(--border);color:var(--text);font-size:14px;font-weight:600;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  text-decoration:none;
+}
+.btn-danger{background:var(--danger-bg);border:1px solid rgba(248,113,113,0.42);color:var(--danger)}
+
+/* دکمه‌های تماس مستقیم گوشی (دانش‌آموز و حامی) */
+.call-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:46px;padding:6px 11px;border-radius:10px;
+  font-size:13px;font-weight:700;text-decoration:none;transition:.15s;
+}
+.student-call{
+  background:var(--success-bg);border:1px solid rgba(52,211,153,0.45);color:var(--success);
+}
+.supporter-call{
+  background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent);
+}
+.call-disabled{
+  background:var(--surface2);border:1px dashed var(--border);color:var(--muted);opacity:0.55;cursor:pointer;
+}
+
+/* ==========================================================================
+   ۶. داشبورد CRM، باکس یادآوری روی کارت و برنامه روزانه
+   ========================================================================== */
+.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:13px;text-align:center}
+.kpi-num{font-family:var(--font-brand);font-size:23px;font-weight:700;color:var(--accent)}
+.kpi-lbl{font-size:12px;color:var(--muted)}
+
+.filter-bar{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:12px}
+.filter-bar input,.filter-bar select{
+  width:100%;min-height:48px;padding:10px 12px;border-radius:10px;
+  background:var(--surface);border:1px solid var(--border);color:var(--text);outline:none;
+}
+.view-toggle-bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+
+.leads-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.lead-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:14px;display:flex;flex-direction:column;gap:9px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.05), 0 6px 18px rgba(0,0,0,0.25);
+}
+.lead-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.lead-name{font-size:16px;font-weight:700}
+.status-pill{
+  font-size:12px;padding:3px 10px;border-radius:20px;
+  background:var(--accent-soft);color:var(--accent);font-weight:600;white-space:nowrap;
+}
+.lead-meta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.meta-item{display:inline-flex;align-items:center;gap:5px}
+.lead-bug{
+  font-size:13px;background:var(--danger-bg);color:#FECACA;
+  padding:8px 10px;border-radius:9px;display:flex;align-items:center;gap:7px;
+}
+
+/* باکس اختصاصی یادآوری روی کارت هر دانش‌آموز */
+.reminder-box{
+  background:var(--warn-bg);
+  border:1.5px solid rgba(251,191,36,0.45);
+  border-radius:12px;
+  padding:10px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.reminder-head{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+}
+.reminder-title{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:13px;font-weight:700;color:var(--warn);
+}
+.reminder-saved{
+  font-size:11.5px;font-weight:700;color:var(--success);
+  opacity:0;transition:opacity .25s ease;
+}
+.reminder-saved.show{opacity:1}
+.reminder-input{
+  width:100%;min-height:64px;padding:8px 10px;border-radius:9px;
+  background:var(--input);border:1px solid var(--border);
+  color:var(--text);font-size:16px;line-height:1.6;resize:vertical;outline:none;
+}
+.reminder-input:focus{border-color:var(--warn)}
+.reminder-preview-btn{
+  background:var(--warn-bg);border:1px solid rgba(251,191,36,0.45);
+  color:#FDE68A;border-radius:9px;padding:6px 10px;font-size:12.5px;
+  min-height:42px;text-align:right;max-width:210px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;
+}
+
+.quick-status-sel{
+  width:100%;min-height:46px;padding:8px 10px;border-radius:10px;
+  background:var(--input);border:1px solid var(--border);color:var(--text);font-size:15px;
+}
+
+.lead-calls-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lead-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.lead-actions button{
+  flex:1 1 auto;min-height:46px;padding:6px 10px;border-radius:10px;background:var(--surface2);
+  border:1px solid var(--border);color:var(--text);font-size:13px;font-weight:600;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+}
+
+.crm-table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:13px}
+.sched-table-wrap{display:none;overflow-x:auto;border:1px solid var(--border);border-radius:13px}
+.data-table{width:100%;border-collapse:collapse;background:var(--surface);min-width:720px}
+.data-table th,.data-table td{padding:11px 12px;text-align:right;border-bottom:1px solid var(--border);font-size:13.5px;vertical-align:middle}
+.data-table th{background:var(--surface2);color:var(--accent);font-weight:700}
+.table-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sched-cards{display:grid;grid-template-columns:1fr;gap:10px}
+
+/* ==========================================================================
+   ۷. مدیر فونت اختصاصی آفلاین (IndexedDB + Base64 + FontFace API)
+   ========================================================================== */
+.font-preview-box{
+  background:var(--input);border:1.5px solid var(--accent-line);border-radius:13px;
+  padding:14px;margin:12px 0;display:flex;flex-direction:column;gap:8px;
+}
+.font-preview-title{font-family:var(--font-title);font-size:17px;font-weight:700;color:var(--accent)}
+.font-preview-body{font-family:var(--font-body);font-size:14.5px;color:var(--text);line-height:1.85}
+.font-preview-kpi{font-family:var(--font-brand);font-size:20px;font-weight:800;color:var(--warn)}
+
+.font-item-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.font-item-row{
+  background:var(--surface2);border:1px solid var(--border);border-radius:12px;
+  padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+}
+.font-item-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.font-item-name{font-weight:700;font-size:14px;word-break:break-word}
+.font-item-meta{font-size:12px;color:var(--muted)}
+.font-item-actions{display:flex;flex-wrap:wrap;gap:6px}
+
+.font-mode-box{
+  background:var(--surface2);border:1px solid var(--border);border-radius:12px;
+  padding:12px;margin:12px 0;
+}
+
+/* ==========================================================================
+   ۸. ناوبری پایین ۴ تبه اندروید، دکمه شناور، مودال‌ها و توست
+   ========================================================================== */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:60;
+  background:rgba(10,15,28,0.96);backdrop-filter:blur(12px);
+  border-top:1px solid var(--border);
+  display:grid;grid-template-columns:repeat(4,1fr);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+}
+.bottom-nav button{
+  background:transparent;color:var(--muted);min-height:56px;border-radius:11px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-size:11px;font-weight:600;
+}
+.bottom-nav button.active{color:var(--accent);background:var(--accent-soft)}
+
+.fab-obj{
+  position:fixed;left:14px;bottom:82px;z-index:55;
+  min-height:48px;padding:8px 15px;border-radius:26px;
+  background:var(--surface2);border:1.5px solid var(--accent);color:var(--accent);
+  font-size:13px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,0.5);
+  display:inline-flex;align-items:center;gap:7px;
+}
+
+.modal-backdrop{
+  display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,0.78);
+  align-items:flex-end;justify-content:center;padding:10px;
+}
+.modal-backdrop.open{display:flex}
+.modal-box{
+  width:100%;max-width:620px;max-height:88vh;overflow-y:auto;
+  background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px;
+}
+.modal-head{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border);
+}
+.modal-title{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:15px}
+.output-pre{
+  background:var(--input);border:1px solid var(--border);border-radius:10px;padding:12px;
+  white-space:pre-wrap;font-size:13.5px;line-height:1.75;max-height:45vh;overflow-y:auto;margin-bottom:12px;
+}
+
+.toast{
+  position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:200;
+  background:var(--surface2);border:1px solid var(--accent);color:var(--text);
+  padding:10px 18px;border-radius:12px;font-size:14px;font-weight:600;
+  box-shadow:0 10px 28px rgba(0,0,0,0.55);display:none;
+}
+.toast.show{display:block}
+
+/* ==========================================================================
+   ۹. رسپانسیو ویندوز و دسکتاپ (>= 960px)
+   ========================================================================== */
+@media(min-width:960px){
+  .desktop-nav{display:flex}
+  .bottom-nav{display:none}
+  .stage-strip{display:none}
+  .container{padding:20px 20px 44px}
+  .fab-obj{bottom:24px;left:24px}
+  .script-layout{display:grid;grid-template-columns:280px 1fr;gap:18px;align-items:start}
+  .desktop-sidebar{display:block;position:sticky;top:78px}
+  .field-grid.two-col{grid-template-columns:1fr 1fr}
+  .field-grid.three-col{grid-template-columns:1fr 1fr 1fr}
+  .kpi-grid{grid-template-columns:repeat(4,1fr)}
+  .filter-bar{grid-template-columns:2fr 1fr 1fr}
+  .leads-grid{grid-template-columns:repeat(3,1fr)}
+  .sched-table-wrap{display:block}
+  .sched-cards{display:none}
+  .modal-backdrop{align-items:center}
+}
+@media print{
+  .app-header,.bottom-nav,.fab-obj,.desktop-sidebar,.no-print{display:none!important}
+  body{background:#fff;color:#000}
+}
+
+/* ==========================================================================
+   ۱۰. صفحه لاگین سه‌بعدی نئونی شیشه‌ای با پس‌زمینه متحرک
+   ========================================================================== */
+.login-gate{
+  position:fixed;inset:0;z-index:500;
+  display:flex;align-items:center;justify-content:center;
+  padding:18px;overflow:hidden;
+  background:radial-gradient(circle at 50% 20%, var(--surface2) 0%, var(--bg) 72%);
+  perspective:1200px;
+  transition:opacity .45s ease, transform .45s cubic-bezier(.22,1,.36,1);
+}
+.login-gate.login-exit{
+  opacity:0;transform:scale(1.08) translateZ(60px);pointer-events:none;
+}
+.login-bg{
+  position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;
+}
+.login-grid-3d{
+  position:absolute;left:-35%;right:-35%;bottom:-28%;height:72%;
+  background-image:
+    linear-gradient(to right, var(--accent-soft) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--accent-soft) 1px, transparent 1px);
+  background-size:46px 46px;
+  transform:rotateX(68deg);
+  transform-origin:center bottom;
+  opacity:0.55;
+  animation:gridMove 14s linear infinite;
+  mask-image:linear-gradient(to top, rgba(0,0,0,0.95) 0%, transparent 92%);
+  -webkit-mask-image:linear-gradient(to top, rgba(0,0,0,0.95) 0%, transparent 92%);
+}
+@keyframes gridMove{
+  0%{background-position:0 0}
+  100%{background-position:0 46px}
+}
+.login-orb{
+  position:absolute;border-radius:50%;filter:blur(52px);opacity:0.52;
+  animation:orbFloat 12s ease-in-out infinite alternate;
+}
+.orb-1{
+  width:300px;height:300px;top:-70px;right:-60px;
+  background:radial-gradient(circle, var(--accent) 0%, transparent 70%);
+}
+.orb-2{
+  width:340px;height:340px;bottom:-90px;left:-70px;
+  background:radial-gradient(circle, var(--accent2) 0%, transparent 70%);
+  animation-delay:-4s;animation-duration:15s;
+}
+.orb-3{
+  width:220px;height:220px;top:42%;left:52%;
+  background:radial-gradient(circle, #A855F7 0%, transparent 72%);
+  opacity:0.35;animation-delay:-7s;animation-duration:18s;
+}
+@keyframes orbFloat{
+  0%{transform:translate3d(0,0,0) scale(1)}
+  50%{transform:translate3d(28px,-24px,0) scale(1.08)}
+  100%{transform:translate3d(-22px,26px,0) scale(0.95)}
+}
+.login-particles span{
+  position:absolute;width:4px;height:4px;border-radius:50%;
+  background:var(--accent);box-shadow:0 0 10px var(--accent);
+  opacity:0.65;animation:particleRise 9s linear infinite;
+}
+.login-particles span:nth-child(1){left:12%;bottom:-10px;animation-delay:0s;animation-duration:10s}
+.login-particles span:nth-child(2){left:28%;bottom:-10px;animation-delay:-2s;animation-duration:13s;width:3px;height:3px}
+.login-particles span:nth-child(3){left:46%;bottom:-10px;animation-delay:-5s;animation-duration:11s}
+.login-particles span:nth-child(4){left:66%;bottom:-10px;animation-delay:-1s;animation-duration:14s;width:5px;height:5px}
+.login-particles span:nth-child(5){left:82%;bottom:-10px;animation-delay:-4s;animation-duration:9s}
+.login-particles span:nth-child(6){left:91%;bottom:-10px;animation-delay:-7s;animation-duration:12s;width:3px;height:3px}
+@keyframes particleRise{
+  0%{transform:translateY(0) scale(0.7);opacity:0}
+  15%{opacity:0.75}
+  85%{opacity:0.55}
+  100%{transform:translateY(-105vh) scale(1.2);opacity:0}
+}
+.login-matte-layer{
+  position:absolute;inset:0;z-index:1;
+  background:rgba(7,13,25,0.42);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.login-card{
+  position:relative;z-index:2;width:100%;max-width:410px;
+  background:linear-gradient(155deg, rgba(22,34,56,0.72) 0%, rgba(11,19,36,0.82) 100%);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  border:1.5px solid var(--accent-line);
+  border-radius:24px;padding:28px 22px 24px;
+  box-shadow:
+    0 24px 60px rgba(0,0,0,0.68),
+    0 0 28px var(--accent-soft),
+    inset 0 1px 1px rgba(255,255,255,0.22);
+  transform-style:preserve-3d;
+  transition:transform .18s ease-out, box-shadow .25s ease;
+  animation:neonPulse 4.5s ease-in-out infinite;
+}
+@keyframes neonPulse{
+  0%,100%{box-shadow:0 24px 60px rgba(0,0,0,0.68),0 0 22px var(--accent-soft),inset 0 1px 1px rgba(255,255,255,0.22)}
+  50%{box-shadow:0 26px 66px rgba(0,0,0,0.72),0 0 38px var(--accent-line),inset 0 1px 1px rgba(255,255,255,0.3)}
+}
+.login-card.shake{
+  animation:cardShake .42s cubic-bezier(.36,.07,.19,.97) both;
+}
+@keyframes cardShake{
+  10%,90%{transform:translateX(-4px)}
+  20%,80%{transform:translateX(6px)}
+  30%,50%,70%{transform:translateX(-8px)}
+  40%,60%{transform:translateX(8px)}
+}
+.login-head{
+  text-align:center;margin-bottom:22px;transform:translateZ(24px);
+}
+.login-logo-wrap{
+  width:68px;height:68px;margin:0 auto 12px;border-radius:20px;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,0.04);
+  border:1.5px solid var(--accent-line);
+  box-shadow:0 10px 26px rgba(0,0,0,0.45), 0 0 20px var(--accent-soft);
+}
+.login-title{
+  margin:0;font-family:var(--font-brand);font-size:21px;font-weight:800;
+  color:var(--text);text-shadow:0 2px 12px var(--accent-soft);
+}
+.login-sub{
+  margin:4px 0 0;font-size:13px;color:var(--muted);font-weight:600;
+}
+.neon-field{margin-bottom:15px;transform:translateZ(16px)}
+.neon-field label{
+  display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px;
+}
+.neon-input-wrap{
+  position:relative;display:flex;align-items:center;
+  background:rgba(15,23,42,0.45);
+  border:1.5px solid var(--border);
+  border-radius:14px;padding:0 12px;min-height:52px;
+  transition:border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.neon-input-wrap:focus-within{
+  border-color:var(--accent);
+  background:rgba(15,23,42,0.68);
+  box-shadow:0 0 0 3px var(--accent-soft), 0 0 18px var(--accent-soft);
+}
+.neon-input-wrap.is-error{
+  border-color:var(--danger)!important;
+  box-shadow:0 0 0 3px var(--danger-bg), 0 0 18px rgba(248,113,113,0.45)!important;
+}
+.neon-input-wrap input{
+  flex:1;min-width:0;background:transparent;border:none;outline:none;
+  color:var(--text);font-size:16px;padding:10px 8px;
+}
+.neon-input-wrap input::placeholder{color:var(--muted);opacity:0.65}
+.pass-toggle-btn{
+  width:40px;height:40px;border-radius:10px;background:transparent;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.login-error-msg{
+  min-height:22px;margin:4px 0 12px;font-size:13px;font-weight:700;
+  color:var(--danger);text-align:center;
+}
+.login-submit-btn{
+  width:100%;min-height:54px;border-radius:14px;
+  background:linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%);
+  color:#070D19;font-size:16px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 10px 26px var(--accent-soft), 0 0 20px var(--accent-soft);
+  transition:transform .15s ease, box-shadow .2s ease;
+  transform:translateZ(20px);
+}
+.login-submit-btn:active{transform:scale(0.97) translateZ(12px)}
+</style>
+</head>
+<body>
+
+<!-- ========================================================================
+     مجموعه آیکون‌های SVG رنگی و سه‌بعدی داخلی (بدون وابستگی خارجی)
+     ======================================================================== -->
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-blue" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60A5FA"/><stop offset="55%" stop-color="#2563EB"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
+    <linearGradient id="g-cyan" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#67E8F9"/><stop offset="55%" stop-color="#06B6D4"/><stop offset="100%" stop-color="#0E7490"/></linearGradient>
+    <linearGradient id="g-gold" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FEF08A"/><stop offset="50%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#B45309"/></linearGradient>
+    <linearGradient id="g-green" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6EE7B7"/><stop offset="50%" stop-color="#10B981"/><stop offset="100%" stop-color="#047857"/></linearGradient>
+    <linearGradient id="g-red" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FCA5A5"/><stop offset="50%" stop-color="#EF4444"/><stop offset="100%" stop-color="#991B1B"/></linearGradient>
+    <linearGradient id="g-purple" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E879F9"/><stop offset="55%" stop-color="#9333EA"/><stop offset="100%" stop-color="#581C87"/></linearGradient>
+    <linearGradient id="g-orange" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FDBA74"/><stop offset="55%" stop-color="#F97316"/><stop offset="100%" stop-color="#C2410C"/></linearGradient>
+    <linearGradient id="g-pink" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F9A8D4"/><stop offset="55%" stop-color="#EC4899"/><stop offset="100%" stop-color="#9D174D"/></linearGradient>
+    <linearGradient id="g-silver" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F8FAFC"/><stop offset="50%" stop-color="#CBD5E1"/><stop offset="100%" stop-color="#64748B"/></linearGradient>
+    <linearGradient id="g-night" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#312E81"/><stop offset="100%" stop-color="#0F172A"/></linearGradient>
+    <linearGradient id="g-sand" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FDE68A"/><stop offset="100%" stop-color="#D97706"/></linearGradient>
+    <linearGradient id="g-gloss" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+
+    <symbol id="i-logo" viewBox="0 0 40 40">
+      <rect x="2" y="2" width="36" height="36" rx="11" fill="url(#g-blue)"/>
+      <rect x="4" y="4" width="32" height="16" rx="8" fill="url(#g-gloss)"/>
+      <text x="20" y="27" text-anchor="middle" fill="#FFFFFF" font-size="21" font-weight="800" font-family="Tahoma,sans-serif">گ</text>
+    </symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24">
+      <rect x="8" y="2" width="8" height="12" rx="4" fill="url(#g-cyan)"/>
+      <rect x="9.5" y="3" width="3" height="6" rx="1.5" fill="url(#g-gloss)"/>
+      <path d="M5 10a7 7 0 0 0 14 0" fill="none" stroke="url(#g-gold)" stroke-width="2.2" stroke-linecap="round"/>
+      <rect x="11" y="17" width="2" height="4" rx="1" fill="url(#g-silver)"/>
+      <rect x="8" y="20" width="8" height="2.2" rx="1.1" fill="url(#g-gold)"/>
+    </symbol>
+    <symbol id="i-dash" viewBox="0 0 24 24">
+      <rect x="2" y="2" width="9" height="11" rx="2.5" fill="url(#g-blue)"/>
+      <rect x="13" y="2" width="9" height="7" rx="2.5" fill="url(#g-purple)"/>
+      <rect x="13" y="11" width="9" height="11" rx="2.5" fill="url(#g-green)"/>
+      <rect x="2" y="15" width="9" height="7" rx="2.5" fill="url(#g-gold)"/>
+      <rect x="3" y="3" width="7" height="4" rx="1.5" fill="url(#g-gloss)"/>
+    </symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24">
+      <rect x="2" y="4" width="20" height="18" rx="4" fill="url(#g-silver)"/>
+      <path d="M2 8a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v2H2V8z" fill="url(#g-red)"/>
+      <rect x="6" y="2" width="3" height="5" rx="1.5" fill="url(#g-gold)"/>
+      <rect x="15" y="2" width="3" height="5" rx="1.5" fill="url(#g-gold)"/>
+      <rect x="6" y="13" width="4" height="4" rx="1" fill="url(#g-blue)"/>
+      <rect x="12" y="13" width="6" height="4" rx="1" fill="url(#g-green)"/>
+    </symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.5" fill="url(#g-purple)"/>
+      <circle cx="12" cy="12" r="7.2" fill="url(#g-silver)"/>
+      <circle cx="12" cy="12" r="3.6" fill="url(#g-blue)"/>
+      <path d="M7 7a7 7 0 0 1 10 0" fill="none" stroke="#FFF" stroke-opacity="0.5" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-note" viewBox="0 0 24 24">
+      <rect x="3" y="2" width="18" height="20" rx="4" fill="url(#g-gold)"/>
+      <rect x="4.5" y="3.5" width="15" height="6" rx="2" fill="url(#g-gloss)"/>
+      <rect x="6.5" y="8" width="11" height="2.2" rx="1.1" fill="#0F172A"/>
+      <rect x="6.5" y="12.2" width="11" height="2.2" rx="1.1" fill="#0F172A"/>
+      <rect x="6.5" y="16.4" width="7" height="2.2" rx="1.1" fill="#0F172A"/>
+    </symbol>
+    <symbol id="i-font" viewBox="0 0 24 24">
+      <rect x="2" y="2" width="20" height="20" rx="5" fill="url(#g-purple)"/>
+      <rect x="3.5" y="3.5" width="17" height="8" rx="3" fill="url(#g-gloss)"/>
+      <path d="M6 8V6h12v2M12 6v12M9 18h6" stroke="#FFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24">
+      <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z" fill="url(#g-cyan)"/>
+      <circle cx="12" cy="12" r="4.2" fill="url(#g-blue)"/>
+      <circle cx="13.2" cy="10.8" r="1.4" fill="#FFF"/>
+    </symbol>
+    <symbol id="i-user" viewBox="0 0 24 24">
+      <circle cx="12" cy="7.5" r="4.5" fill="url(#g-gold)"/>
+      <path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5" fill="url(#g-blue)"/>
+      <ellipse cx="11" cy="6" rx="1.6" ry="1" fill="#FFF" opacity="0.6"/>
+    </symbol>
+    <symbol id="i-list" viewBox="0 0 24 24">
+      <rect x="2" y="3" width="20" height="18" rx="4" fill="url(#g-blue)"/>
+      <rect x="4" y="4.5" width="16" height="6" rx="2" fill="url(#g-gloss)"/>
+      <rect x="6" y="7.5" width="12" height="2.2" rx="1.1" fill="#FFF"/>
+      <rect x="6" y="11.5" width="12" height="2.2" rx="1.1" fill="#FEF08A"/>
+      <rect x="6" y="15.5" width="8" height="2.2" rx="1.1" fill="#6EE7B7"/>
+    </symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10" fill="url(#g-gold)"/>
+      <rect x="8" y="7" width="3" height="10" rx="1.2" fill="#0F172A"/>
+      <rect x="13" y="7" width="3" height="10" rx="1.2" fill="#0F172A"/>
+    </symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24">
+      <path d="M16.5 3.5a2.5 2.5 0 0 1 3.5 3.5L8.5 18.5 4 20l1.5-4.5L16.5 3.5z" fill="url(#g-orange)"/>
+      <path d="M14.5 5.5l3.5 3.5" stroke="#FEF08A" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24">
+      <path d="M21 16.5v3a2 2 0 0 1-2.2 2A19.5 19.5 0 0 1 2.5 5.2 2 2 0 0 1 4.5 3h3a2 2 0 0 1 2 1.7c.2 1 .5 2 .9 2.9a2 2 0 0 1-.4 2.1L8.5 11a15 15 0 0 0 4.5 4.5l1.3-1.5a2 2 0 0 1 2.1-.4c.9.4 1.9.7 2.9.9a2 2 0 0 1 1.7 2z" fill="url(#g-green)"/>
+      <path d="M5 5.5c.4 3.5 2.5 7 5.5 9.5" fill="none" stroke="#FFF" stroke-opacity="0.45" stroke-width="1.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24">
+      <path d="M12 2C7.6 2 4 5.6 4 10c0 5.5 8 12 8 12s8-6.5 8-12c0-4.4-3.6-8-8-8z" fill="url(#g-red)"/>
+      <circle cx="12" cy="9.5" r="3.2" fill="url(#g-silver)"/>
+    </symbol>
+    <symbol id="i-grad" viewBox="0 0 24 24">
+      <polygon points="12,3 2,8.5 12,14 22,8.5" fill="url(#g-purple)"/>
+      <path d="M6 11.5v5c0 1.8 2.7 3.2 6 3.2s6-1.4 6-3.2v-5L12 15l-6-3.5z" fill="url(#g-blue)"/>
+      <circle cx="20.5" cy="14.5" r="1.6" fill="url(#g-gold)"/>
+      <line x1="20.5" y1="9.2" x2="20.5" y2="14" stroke="#F59E0B" stroke-width="1.6"/>
+    </symbol>
+    <symbol id="i-book" viewBox="0 0 24 24">
+      <rect x="4" y="3" width="16" height="18" rx="3" fill="url(#g-cyan)"/>
+      <rect x="4" y="3" width="4" height="18" rx="1.5" fill="url(#g-blue)"/>
+      <rect x="10" y="7" width="7" height="2" rx="1" fill="#FFF"/>
+      <rect x="10" y="11" width="5" height="2" rx="1" fill="#FEF08A"/>
+    </symbol>
+    <symbol id="i-star" viewBox="0 0 24 24">
+      <polygon points="12,2 15.1,8.3 22,9.3 17,14.1 18.2,21 12,17.8 5.8,21 7,14.1 2,9.3 8.9,8.3" fill="url(#g-gold)"/>
+      <polygon points="12,3.5 14,8 12,11 10,8" fill="#FFF" opacity="0.45"/>
+    </symbol>
+    <symbol id="i-target" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10" fill="url(#g-red)"/>
+      <circle cx="12" cy="12" r="6.5" fill="#F8FAFC"/>
+      <circle cx="12" cy="12" r="3.2" fill="url(#g-red)"/>
+      <circle cx="12" cy="12" r="1.2" fill="url(#g-gold)"/>
+    </symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24">
+      <path d="M10.4 3.4L2.2 17.8A2 2 0 0 0 3.9 20.8h16.2a2 2 0 0 0 1.7-3L13.6 3.4a1.9 1.9 0 0 0-3.2 0z" fill="url(#g-red)"/>
+      <rect x="11" y="8.5" width="2" height="5.5" rx="1" fill="#FFF"/>
+      <circle cx="12" cy="16.8" r="1.3" fill="#FEF08A"/>
+    </symbol>
+    <symbol id="i-family" viewBox="0 0 24 24">
+      <circle cx="8" cy="7.5" r="3.5" fill="url(#g-pink)"/>
+      <circle cx="16.5" cy="8" r="3" fill="url(#g-cyan)"/>
+      <path d="M2.5 20c0-3.5 2.5-6 5.5-6s5.5 2.5 5.5 6" fill="url(#g-purple)"/>
+      <path d="M12.5 20c0-2.8 1.8-5 4-5s4 2.2 4 5" fill="url(#g-blue)"/>
+    </symbol>
+    <symbol id="i-brief" viewBox="0 0 24 24">
+      <rect x="2" y="7" width="20" height="14" rx="3" fill="url(#g-orange)"/>
+      <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" fill="none" stroke="#F59E0B" stroke-width="2.2"/>
+      <rect x="9.5" y="12" width="5" height="3" rx="1" fill="url(#g-gold)"/>
+    </symbol>
+    <symbol id="i-school" viewBox="0 0 24 24">
+      <polygon points="12,3 2,9 22,9" fill="url(#g-red)"/>
+      <rect x="4" y="9" width="16" height="12" rx="1.5" fill="url(#g-gold)"/>
+      <rect x="9.5" y="14" width="5" height="7" rx="1" fill="url(#g-blue)"/>
+    </symbol>
+    <symbol id="i-forest" viewBox="0 0 48 48">
+      <circle cx="36" cy="11" r="6.5" fill="url(#g-gold)"/>
+      <path d="M20 7L8 25h6L7 37h26l-7-12h6L20 7z" fill="url(#g-green)"/>
+      <path d="M20 9L12 22h5L11 33h9V9z" fill="url(#g-gloss)"/>
+      <rect x="17" y="36" width="6" height="8" rx="2" fill="url(#g-orange)"/>
+      <ellipse cx="24" cy="44" rx="16" ry="2.5" fill="#047857" opacity="0.5"/>
+    </symbol>
+    <symbol id="i-desert" viewBox="0 0 48 48">
+      <rect x="3" y="3" width="42" height="42" rx="12" fill="url(#g-night)"/>
+      <path d="M31 11a8 8 0 1 0 6 12 6.5 6.5 0 1 1-6-12z" fill="url(#g-gold)"/>
+      <circle cx="14" cy="13" r="1.8" fill="#FEF08A"/>
+      <circle cx="20" cy="18" r="1.2" fill="#E0F2FE"/>
+      <circle cx="11" cy="21" r="1.3" fill="#C084FC"/>
+      <path d="M3 34q11-9 22-2t20 0v13H3z" fill="url(#g-sand)"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10" fill="url(#g-cyan)"/>
+      <circle cx="12" cy="12" r="7.5" fill="#0F172A"/>
+      <path d="M12 7v5l3.5 2" stroke="#F5C542" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+      <circle cx="12" cy="12" r="1.5" fill="#38BDF8"/>
+    </symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="12" rx="2.5" fill="url(#g-blue)"/>
+      <rect x="5" y="6" width="14" height="8" rx="1" fill="url(#g-cyan)"/>
+      <path d="M1 18h22l-2 2.5H3L1 18z" fill="url(#g-silver)"/>
+    </symbol>
+    <symbol id="i-card" viewBox="0 0 24 24">
+      <rect x="2" y="5" width="20" height="14" rx="3" fill="url(#g-green)"/>
+      <rect x="2" y="8.5" width="20" height="3" fill="#064E3B"/>
+      <rect x="5" y="13.5" width="5" height="3" rx="0.8" fill="url(#g-gold)"/>
+    </symbol>
+    <symbol id="i-file" viewBox="0 0 24 24">
+      <path d="M5 2h9l5 5v15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="url(#g-silver)"/>
+      <path d="M14 2v5h5" fill="url(#g-blue)"/>
+      <rect x="6" y="10" width="10" height="2" rx="1" fill="#2563EB"/>
+      <rect x="6" y="14" width="10" height="2" rx="1" fill="#64748B"/>
+      <rect x="6" y="18" width="6" height="2" rx="1" fill="#10B981"/>
+    </symbol>
+    <symbol id="i-home" viewBox="0 0 24 24">
+      <polygon points="12,2 2,11 22,11" fill="url(#g-pink)"/>
+      <rect x="5" y="11" width="14" height="10" rx="2" fill="url(#g-silver)"/>
+      <rect x="10" y="14" width="4" height="7" rx="1" fill="url(#g-purple)"/>
+    </symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24">
+      <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1L3 20.5l1.5-4.8A8.5 8.5 0 1 1 21 11.5z" fill="url(#g-cyan)"/>
+      <circle cx="9" cy="11.5" r="1.4" fill="#FFF"/>
+      <circle cx="12.5" cy="11.5" r="1.4" fill="#FFF"/>
+      <circle cx="16" cy="11.5" r="1.4" fill="#FFF"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10" fill="url(#g-green)"/>
+      <path d="M7.5 12.2l3 3 6-6.2" fill="none" stroke="#FFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-funnel" viewBox="0 0 24 24">
+      <polygon points="2,4 22,4 14.5,13 14.5,20 9.5,18 9.5,13" fill="url(#g-purple)"/>
+      <rect x="3" y="4.5" width="18" height="2" rx="1" fill="url(#g-gloss)"/>
+    </symbol>
+    <symbol id="i-save" viewBox="0 0 24 24">
+      <path d="M4 3h13l4 4v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="url(#g-blue)"/>
+      <rect x="6" y="3" width="9" height="6" rx="1" fill="url(#g-silver)"/>
+      <rect x="6" y="13" width="12" height="7" rx="1.5" fill="#FEF08A"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24">
+      <path d="M12 2L4 5.5v6c0 5.2 3.4 9.6 8 11 4.6-1.4 8-5.8 8-11v-6L12 2z" fill="url(#g-gold)"/>
+      <path d="M12 3.5L5.5 6.3v5.2c0 4.3 2.7 8 6.5 9.3V3.5z" fill="url(#g-gloss)"/>
+      <path d="M9 12l2 2 4.5-4.5" fill="none" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="13" height="13" rx="3" fill="url(#g-cyan)"/>
+      <rect x="3" y="3" width="13" height="13" rx="3" fill="url(#g-blue)"/>
+      <rect x="5" y="5" width="9" height="4" rx="1.5" fill="url(#g-gloss)"/>
+    </symbol>
+    <symbol id="i-share" viewBox="0 0 24 24">
+      <line x1="8" y1="12" x2="16" y2="6.5" stroke="#94A3B8" stroke-width="2.2"/>
+      <line x1="8" y1="12" x2="16" y2="17.5" stroke="#94A3B8" stroke-width="2.2"/>
+      <circle cx="17.5" cy="5.5" r="3.5" fill="url(#g-green)"/>
+      <circle cx="6.5" cy="12" r="3.5" fill="url(#g-blue)"/>
+      <circle cx="17.5" cy="18.5" r="3.5" fill="url(#g-purple)"/>
+    </symbol>
+    <symbol id="i-print" viewBox="0 0 24 24">
+      <rect x="6" y="2" width="12" height="6" rx="1.5" fill="url(#g-silver)"/>
+      <rect x="2" y="7" width="20" height="10" rx="3" fill="url(#g-blue)"/>
+      <rect x="6" y="13" width="12" height="8" rx="1.5" fill="#FEF08A"/>
+    </symbol>
+    <symbol id="i-down" viewBox="0 0 24 24">
+      <rect x="3" y="15" width="18" height="6" rx="2.5" fill="url(#g-blue)"/>
+      <path d="M12 3v10m0 0l-4-4m4 4l4-4" stroke="url(#g-green)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </symbol>
+    <symbol id="i-up" viewBox="0 0 24 24">
+      <rect x="3" y="15" width="18" height="6" rx="2.5" fill="url(#g-purple)"/>
+      <path d="M12 14V4m0 0L8 8m4-4l4 4" stroke="url(#g-gold)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <rect x="5" y="6" width="14" height="15" rx="3" fill="url(#g-red)"/>
+      <rect x="3" y="4" width="18" height="3" rx="1.5" fill="url(#g-silver)"/>
+      <rect x="9" y="2" width="6" height="2.5" rx="1" fill="url(#g-silver)"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10" fill="url(#g-red)"/>
+      <path d="M8.5 8.5l7 7m0-7l-7 7" stroke="#FFF" stroke-width="2.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10" fill="url(#g-cyan)"/>
+      <circle cx="12" cy="7.5" r="1.4" fill="#FFF"/>
+      <rect x="10.8" y="10.8" width="2.4" height="6.5" rx="1.2" fill="#FFF"/>
+    </symbol>
+    <symbol id="i-db" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="6" rx="9" ry="3.5" fill="url(#g-cyan)"/>
+      <path d="M3 6v6c0 1.9 4 3.5 9 3.5s9-1.6 9-3.5V6" fill="url(#g-blue)"/>
+      <path d="M3 12v6c0 1.9 4 3.5 9 3.5s9-1.6 9-3.5v-6" fill="url(#g-purple)"/>
+    </symbol>
+    <symbol id="i-new" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10" fill="url(#g-green)"/>
+      <path d="M12 7v10M7 12h10" stroke="#FFF" stroke-width="2.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <path d="M7 11V7.5a5 5 0 0 1 10 0V11" fill="none" stroke="url(#g-silver)" stroke-width="2.6" stroke-linecap="round"/>
+      <rect x="4" y="10.5" width="16" height="11.5" rx="3.5" fill="url(#g-gold)"/>
+      <rect x="5.5" y="12" width="13" height="4.5" rx="2" fill="url(#g-gloss)"/>
+      <circle cx="12" cy="15.8" r="1.6" fill="#0F172A"/>
+      <rect x="11.2" y="16.5" width="1.6" height="2.8" rx="0.8" fill="#0F172A"/>
+    </symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24">
+      <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z" fill="url(#g-silver)" opacity="0.75"/>
+      <circle cx="12" cy="12" r="3.6" fill="url(#g-blue)"/>
+      <line x1="4" y1="4" x2="20" y2="20" stroke="url(#g-red)" stroke-width="2.6" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="toast" class="toast"></div>
+
+<!-- ========================================================================
+     دروازه ورود سه‌بعدی نئونی شیشه‌ای (نمایش پیش‌فرض قبل از سامانه اصلی)
+     ======================================================================== -->
+<div id="loginGate" class="login-gate" role="dialog" aria-modal="true" aria-label="ورود به سامانه گیلنا">
+  <div class="login-bg">
+    <div class="login-orb orb-1"></div>
+    <div class="login-orb orb-2"></div>
+    <div class="login-orb orb-3"></div>
+    <div class="login-grid-3d"></div>
+    <div class="login-particles">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+  <div class="login-matte-layer"></div>
+
+  <form id="loginForm" class="login-card" autocomplete="off" novalidate>
+    <div class="login-head">
+      <div class="login-logo-wrap">
+        <svg class="ico3d ico3d-xl"><use href="#i-logo"/></svg>
+      </div>
+      <h1 class="login-title">ورود به سامانه گیلنا</h1>
+      <p class="login-sub">دسترسی اختصاصی مشاوران</p>
+    </div>
+
+    <div class="neon-field">
+      <label for="loginUsername">نام کاربری (مشاور)</label>
+      <div class="neon-input-wrap">
+        <svg class="ico3d ico3d-sm"><use href="#i-user"/></svg>
+        <input type="text" id="loginUsername" placeholder="نام کاربری خود را وارد کنید">
+      </div>
+    </div>
+
+    <div class="neon-field">
+      <label for="loginPassword">رمز عبور</label>
+      <div class="neon-input-wrap" id="loginPassWrap">
+        <svg class="ico3d ico3d-sm"><use href="#i-lock"/></svg>
+        <input type="password" id="loginPassword" dir="ltr" placeholder="Password" autocomplete="off">
+        <button type="button" id="btnToggleLoginPass" class="pass-toggle-btn" aria-label="نمایش یا مخفی کردن رمز عبور">
+          <svg class="ico3d ico3d-sm" id="loginEyeIcon"><use href="#i-eye"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="loginErrorMsg" class="login-error-msg" role="alert"></div>
+
+    <button type="submit" class="login-submit-btn">
+      <svg class="ico3d ico3d-sm"><use href="#i-shield"/></svg>
+      ورود به سامانه
+    </button>
+  </form>
+</div>
+
+<!-- کانتینر کل سامانه اصلی (مخفی تا زمان ورود با رمز صحیح) -->
+<div id="appRoot" style="display:none">
+
+<!-- ========================================================================
+     هدر اصلی (۴ تب در دسکتاپ + دکمه فونت‌ها + ۳ تم تاریک + مخفی/نمایش اسکریپت)
+     ======================================================================== -->
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <svg class="ico3d ico3d-lg"><use href="#i-logo"/></svg>
+      <div>
+        <div class="brand-title">سامانه CRM گیلنا</div>
+        <div class="brand-sub">اسکریپت زنده + داشبورد آفلاین</div>
+      </div>
+    </div>
+
+    <nav class="desktop-nav">
+      <button type="button" class="active" data-tab="script"><svg class="ico3d ico3d-nav"><use href="#i-mic"/></svg>اسکریپت و ثبت فایل</button>
+      <button type="button" data-tab="crm"><svg class="ico3d ico3d-nav"><use href="#i-dash"/></svg>داشبورد CRM</button>
+      <button type="button" data-tab="schedule"><svg class="ico3d ico3d-nav"><use href="#i-cal"/></svg>برنامه روزانه</button>
+      <button type="button" data-tab="backup"><svg class="ico3d ico3d-nav"><use href="#i-gear"/></svg>فونت و بکاپ</button>
+    </nav>
+
+    <div class="header-tools">
+      <button type="button" class="theme-btn active" data-set-theme="blue" title="تم تاریک آبی"><span class="dot dot-blue"></span></button>
+      <button type="button" class="theme-btn" data-set-theme="gold" title="تم تاریک طلایی"><span class="dot dot-gold"></span></button>
+      <button type="button" class="theme-btn" data-set-theme="purple" title="تم تاریک بنفش"><span class="dot dot-purple"></span></button>
+      <button type="button" class="tool-chip" id="btnOpenFonts"><svg class="ico3d ico3d-sm"><use href="#i-font"/></svg>فونت‌ها</button>
+      <button type="button" class="tool-chip accent" id="btnToggleScript"><svg class="ico3d ico3d-sm"><use href="#i-eye"/></svg>اسکریپت</button>
+      <button type="button" class="tool-chip" id="btnLockApp" title="قفل سامانه"><svg class="ico3d ico3d-sm"><use href="#i-lock"/></svg>قفل</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ======================================================================
+       تب ۱: اسکریپت زنده ۱۰ مرحله‌ای (سؤال + باکس زیر هم)
+       ====================================================================== -->
+  <section id="tab-script" class="tab-pane active">
+    <div class="stage-strip" id="mobileStageStrip"></div>
+
+    <div class="script-layout">
+      <aside class="desktop-sidebar">
+        <div class="card">
+          <div style="font-weight:700;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:7px">
+            <svg class="ico3d"><use href="#i-user"/></svg>کارت زنده دانش‌آموز
+          </div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.9" id="liveCardSummary">هنوز نام دانش‌آموز ثبت نشده...</div>
+        </div>
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:8px;font-size:14px;display:flex;align-items:center;gap:7px">
+            <svg class="ico3d"><use href="#i-list"/></svg>پرش سریع مراحل
+          </div>
+          <div id="desktopStageList" style="display:flex;flex-direction:column;gap:6px"></div>
+        </div>
+      </aside>
+
+      <form id="leadForm" autocomplete="off">
+        <input type="hidden" id="editId">
+
+        <!-- مرحله ۱ -->
+        <div class="card" id="stage-1">
+          <div class="stage-head">
+            <span class="stage-badge"><svg class="ico3d ico3d-head"><use href="#i-mic"/></svg><span class="stage-num">۱</span> شروع تماس، معرفی و تشکیل فایل</span>
+            <button type="button" class="tool-chip" id="btnResetForm"><svg class="ico3d ico3d-sm"><use href="#i-new"/></svg>فایل جدید</button>
+          </div>
+
+          <div class="counselor-bar">
+            <div class="field" style="flex:1;min-width:200px">
+              <label><svg class="ico3d ico3d-sm"><use href="#i-pen"/></svg>نام مشاور تماس اول (ذخیره خودکار)</label>
+              <input id="f_counselor" placeholder="نام مشاور تماس اول را وارد کنید">
+            </div>
+          </div>
+
+          <div class="qa-block">
+            <div class="script-line">
+              سلام وقتتون بخیر <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span>
+              <span class="dyn-var" data-bind="counselor">نام مشاور</span> هستم از مؤسسه کنکور آسان است، انتشارات گیلنا تماس گرفتم. شما داخل تلگرام برای برنامه‌ریزی و مشاوره شماره‌تون رو ثبت کرده بودین. تماس گرفتم یه شناخت اولیه از وضعیت درسیت پیدا کنم تا دقیقاً مشاور مناسب خودت رو برات انتخاب کنیم. اول اسم و فامیلت و اینکه از کدوم شهر هستی رو به من می‌گی عزیزم تا فایلت رو توی سامانه باز کنم؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span>
+            </div>
+            <div class="field-grid three-col">
+              <div class="field">
+                <label><svg class="ico3d ico3d-sm"><use href="#i-user"/></svg>نام و نام خانوادگی دانش‌آموز *</label>
+                <input id="f_name" placeholder="نام و نام خانوادگی دانش‌آموز">
+              </div>
+              <div class="field">
+                <label><svg class="ico3d ico3d-sm"><use href="#i-phone"/></svg>شماره تماس دانش‌آموز *</label>
+                <input id="f_phone" type="tel" inputmode="numeric" placeholder="09xxxxxxxxx">
+              </div>
+              <div class="field">
+                <label><svg class="ico3d ico3d-sm"><use href="#i-pin"/></svg>محل سکونت (استان / شهر)</label>
+                <input id="f_location" placeholder="مثلاً: خوزستان، اهواز">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- مرحله ۲ -->
+        <div class="card" id="stage-2">
+          <div class="stage-head">
+            <span class="stage-badge"><svg class="ico3d ico3d-head"><use href="#i-grad"/></svg><span class="stage-num">۲</span> وضعیت تحصیلی، علایق و هدف‌گذاری</span>
+          </div>
+
+          <div class="qa-block">
+            <div class="script-line">
+              <span class="bridge-tag">پل ارتباطی</span> خیلی خوشبختم <span class="dyn-var" data-bind="name">نام دانش‌آموز</span> جان؛ خب بریم سراغ وضعیت درسیت که دقیق‌تر بشناسمت... چه پایه و چه رشته‌ای هستی عزیزم؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span>
+            </div>
+            <div class="field" style="margin-bottom:10px">
+              <label><svg class="ico3d ico3d-sm"><use href="#i-grad"/></svg>پایه تحصیلی</label>
+              <div class="chip-group" data-chip-target="f_grade">
+                <button type="button" class="chip-btn" data-val="نهم">نهم</button>
+                <button type="button" class="chip-btn" data-val="دهم">دهم</button>
+                <button type="button" class="chip-btn" data-val="یازدهم">یازدهم</button>
+                <button type="button" class="chip-btn" data-val="دوازدهم">دوازدهم</button>
+                <button type="button" class="chip-btn" data-val="فارغ‌التحصیل">فارغ‌التحصیل</button>
+              </div>
+              <input type="hidden" id="f_grade">
+            </div>
+            <div class="field">
+              <label><svg class="ico3d ico3d-sm"><use href="#i-book"/></svg>رشته تحصیلی</label>
+              <div class="chip-group" data-chip-target="f_major">
+                <button type="button" class="chip-btn" data-val="تجربی">تجربی</button>
+                <button type="button" class="chip-btn" data-val="انسانی">انسانی</button>
+                <button type="button" class="chip-btn" data-val="ریاضی">ریاضی</button>
+                <button type="button" class="chip-btn" data-val="متوسطه اول">متوسطه اول</button>
+                <button type="button" class="chip-btn" data-val="هنر / زبان">هنر / زبان</button>
+              </div>
+              <input type="hidden" id="f_major">
+            </div>
+          </div>
+
+          <div class="qa-divider"></div>
+
+          <div class="qa-block">
+            <div class="script-line">چه انتخاب خوبی! خودت به این رشته علاقه داشتی یا مسیرت این‌جوری پیش اومد؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span></div>
+            <div class="field">
+              <label><svg class="ico3d ico3d-sm"><use href="#i-star"/></svg>انگیزه انتخاب رشته</label>
+              <input id="f_motivation" placeholder="علاقه شخصی / پیشنهاد خانواده...">
+            </div>
+          </div>
+
+          <div class="qa-divider"></div>
+
+          <div class="qa-block">
+            <div class="script-line">توی ذهنت کدوم رشته و دانشگاه رو برای خودت نشونه گرفتی؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span></div>
+            <div class="field">
+              <label><svg class="ico3d ico3d-sm"><use href="#i-target"/></svg>هدف (رشته و دانشگاه)</label>
+              <input id="f_goal" placeholder="مثلاً: پزشکی تهران">
+            </div>
+          </div>
+        </div>
+
+        <!-- مرحله ۳ -->
+        <div class="card" id="stage-3">
+          <div class="stage-head">
+            <span class="stage-badge"><svg class="ico3d ico3d-head"><use href="#i-family"/></svg><span class="stage-num">۳</span> شناسایی حامی، والدین و مدرسه (آنالیز مالی ۱)</span>
+          </div>
+
+          <div class="qa-block">
+            <div class="script-line">
+              <span class="bridge-tag">پل ارتباطی</span> هدف خیلی قشنگی برای خودت نشونه گرفتی؛ رسیدن به <span class="dyn-var" data-bind="goal">هدف دانش‌آموز</span> قطعاً یه تیم حمایتی قوی پشتت می‌خواد. برای اینکه مشاورمون متناسب با شرایط خانواده برات برنامه‌ریزی کنه چند تا مورد رو می‌پرسم. توی این مسیر چه کسی بیشتر بهت کمک می‌کنه و پیگیر درسهاته؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span>
+            </div>
+            <div class="field">
+              <label><svg class="ico3d ico3d-sm"><use href="#i-family"/></svg>حامی اصلی (پیگیر درس‌ها)</label>
+              <input id="f_supporter" placeholder="مادر / پدر / خواهر...">
+            </div>
+          </div>
+
+          <div class="qa-divider"></div>
+
+          <div class="qa-block">
+            <div class="script-line">خدا حفظشون کنه عزیزم؛ شماره حامیت رو به من می‌گی تا توی سامانه ثبت کنم؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span></div>
+            <div class="field">
+              <label><svg class="ico3d ico3d-sm"><use href="#i-phone"/></svg>شماره تماس حامی</label>
+              <input id="f_supporter_phone" type="tel" inputmode="numeric" placeholder="09xxxxxxxxx">
+            </div>
+            <div class="warn-box">
+              <svg class="ico3d"><use href="#i-warn"/></svg>
+              <div>هشدار مشاور: اگر دانش‌آموز در دادن شماره والدین مقاومت کرد بلافاصله از دکمه «بهانه‌های رایج» استفاده کنید و وارد بحث نشوید.</div>
+            </div>
+          </div>
+
+          <div class="qa-divider"></div>
+
+          <div class="qa-block">
+            <div class="script-line">مامان شغلشون چیه و تحصیلاتشون چیه؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span></div>
+            <div class="field">
+              <label><svg class="ico3d ico3d-sm"><use href="#i-brief"/></svg>شغل و تحصیلات مادر</label>
+              <input id="f_mother" placeholder="مثلاً: معلم، لیسانس">
+            </div>
+          </div>
+
+          <div class="qa-divider"></div>
+
+          <div class="qa-block">
+            <div class="script-line">بابا شغلشون چیه و تحصیلاتشون چیه؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span></div>
+            <div class="field">
+              <label><svg class="ico3d ico3d-sm"><use href="#i-brief"/></svg>شغل و تحصیلات پدر</label>
+              <input id="f_father" placeholder="مثلاً: آزاد، دیپلم">
+            </div>
+          </div>
+
+          <div class="qa-divider"></div>
+
+          <div class="qa-block">
+            <div class="script-line">راستی مدرسه‌ای که می‌ری دولتیه، نمونه‌دولتی، تیزهوشان یا غیردولتی؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span></div>
+            <div class="field">
+              <label><svg class="ico3d ico3d-sm"><use href="#i-school"/></svg>نوع مدرسه</label>
+              <div class="chip-group" data-chip-target="f_school">
+                <button type="button" class="chip-btn" data-val="دولتی">دولتی</button>
+                <button type="button" class="chip-btn" data-val="نمونه‌دولتی">نمونه‌دولتی</button>
+                <button type="button" class="chip-btn" data-val="تیزهوشان">تیزهوشان</button>
+                <button type="button" class="chip-btn" data-val="غیردولتی">غیردولتی</button>
+              </div>
+              <input type="hidden" id="f_school">
+            </div>
+          </div>
+        </div>
+
+        <!-- مرحله ۴ -->
+        <div class="card" id="stage-4">
+          <div class="stage-head">
+            <span class="stage-badge"><svg class="ico3d ico3d-head"><use href="#i-star"/></svg><span class="stage-num">۴</span> تست شخصیت‌شناسی و اوقات فراغت (آنالیز مالی ۲)</span>
+          </div>
+
+          <div class="qa-block">
+            <div class="script-line">
+              <span class="bridge-tag">پل ارتباطی</span> عالیه؛ حالا از فضای خانواده و مدرسه که بگذریم می‌خوام خود تو رو بهتر بشناسم تا مشاوری بهت معرفی کنم که به‌راحتی باهات ارتباط بگیره و توی این مسیر بتونه بهت کمک کنه. یه سؤال جالب می‌پرسم؛ فکر کن دو تا مسیر روبه‌روت هست و قراره یکی رو برای قدم زدن انتخاب کنی: مسیر اول یه <b>جنگل سرسبز با نور خورشید و روشنایی</b>؛ مسیر دوم یه <b>کویر و بیابون آروم توی تاریکی شب و زیر نور ستاره‌ها</b>. کدوم مسیر رو انتخاب می‌کنی؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span>
+            </div>
+            <div class="dual-cards" data-chip-target="f_personality">
+              <button type="button" class="choice-card" data-val="جنگل (برونگرا)">
+                <svg class="ico3d ico3d-xl"><use href="#i-forest"/></svg>
+                <b>مسیر اول: جنگل سرسبز</b>
+                <span style="font-size:12px;color:var(--muted)">برونگرا</span>
+              </button>
+              <button type="button" class="choice-card" data-val="کویر (درونگرا)">
+                <svg class="ico3d ico3d-xl"><use href="#i-desert"/></svg>
+                <b>مسیر دوم: کویر شبانه</b>
+                <span style="font-size:12px;color:var(--muted)">درونگرا</span>
+              </button>
+            </div>
+            <input type="hidden" id="f_personality">
+          </div>
+
+          <div class="qa-divider"></div>
+
+          <div class="qa-block">
+            <div class="script-line">خیلی هم خوب؛ راستی توی اوقات فراغتت و تایم‌های آزادت بیشتر چیکار می‌کنی؟ کلاس فوق‌برنامه (مثل زبان، ورزش، موسیقی) می‌ری یا بیشتر اهل کتاب خوندن و فیلم و استراحتی؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span></div>
+            <div class="field">
+              <label><svg class="ico3d ico3d-sm"><use href="#i-clock"/></svg>اوقات فراغت و کلاس‌های فوق‌برنامه</label>
+              <input id="f_hobby" placeholder="زبان، باشگاه، موسیقی، کتاب، فیلم...">
+            </div>
+          </div>
+        </div>
+
+        <!-- مرحله ۵ (۹ بخش مجزا زیر هم) -->
+        <div class="card" id="stage-5">
+          <div class="stage-head">
+            <span class="stage-badge"><svg class="ico3d ico3d-head"><use href="#i-book"/></svg><span class="stage-num">۵</span> امکانات، منابع و آسیب‌شناسی مطالعه (آنالیز مالی ۳)</span>
+          </div>
+
+          <div class="bridge-line">
+            <span class="bridge-tag">پل ارتباطی</span> تیپ شخصیتی و روحیه‌ت کاملاً دستم اومد و توی فایلت ثبت کردم. حالا بیا ببینیم تا الان توی عمل چه کارهایی برای رسیدن به هدفت انجام دادی...
+          </div>
+
+          <div class="qa-block">
+            <div class="script-line">خب <span class="dyn-var" data-bind="name">نام دانش‌آموز</span> جان تا الان مشاور و کلاس خصوصی داشتی یا خودت جلو می‌رفتی؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span></div>
+            <div class="field">
+              <label><svg class="ico3d ico3d-sm"><use href="#i-grad"/></svg>۱. مشاور و کلاس خصوصی فعلی</label>
+              <input id="f_tutor" placeholder="مثلاً: مشاور نداشته، کلاس زیست آنلاین می‌ره">
+            </div>
+          </div>
+          <div class="qa-divider"></div>
+
+          <div class="qa-block">
+            <div class="script-line">آزمون چی؟ ثبت‌نام نکردی؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span></div>
+            <div class="field">
+              <label><svg class="ico3d ico3d-sm"><use href="#i-list"/></svg>۲. وضعیت آزمون‌های آزمایشی</label>
+              <input id="f_exam" placeholder="مثلاً: قلم‌چی / ماز / ثبت‌نام نکرده">
+            </div>
+          </div>
+          <div class="qa-divider"></div>
+
+          <div class="qa-block">
+            <div class="script-line">برای دیدن کلاس‌های آنلاین یا خوندن جزوه‌ها معمولاً با گوشی پیش می‌ری یا تبلت و لپ‌تاپ شخصی هم داری؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span></div>
+            <div class="field">
+              <label><svg class="ico3d ico3d-sm"><use href="#i-laptop"/></svg>۳. ابزار مطالعه</label>
+              <div class="chip-group" data-chip-target="f_device">
+                <button type="button" class="chip-btn" data-val="گوشی">گوشی</button>
+                <button type="button" class="chip-btn" data-val="تبلت">تبلت</button>
+                <button type="button" class="chip-btn" data-val="لپ‌تاپ">لپ‌تاپ</button>
+                <button type="button" class="chip-btn" data-val="گوشی و لپ‌تاپ">گوشی و لپ‌تاپ</button>
+              </div>
+              <input type="hidden" id="f_device">
+            </div>
+          </div>
+          <div class="qa-divider"></div>
+
+          <div class="qa-block">
+            <div class="script-line">آفرین بهت؛ همین که پیگیر هدفت هستی خیلی ارزشمنده. الان از چه کتاب‌های تستی استفاده می‌کنی؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span></div>
+            <div class="field">
+              <label><svg class="ico3d ico3d-sm"><use href="#i-book"/></svg>۴. منابع و کتاب‌های تستی فعلی</label>
+              <input id="f_books" placeholder="مثلاً: خیلی سبز، گاج، مبتکران...">
+            </div>
+          </div>
+          <div class="qa-divider"></div>
+
+          <div class="qa-block">
+            <div class="script-line">برای تهیه منابع و امکاناتی که لازم داشتی خانواده همراهیت کردن؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span></div>
+            <div class="field">
+              <label><svg class="ico3d ico3d-sm"><use href="#i-card"/></svg>۵. سابقه همراهی خانواده در تهیه منابع</label>
+              <input id="f_family_support" placeholder="مثلاً: کامل همراهی می‌کنن">
+            </div>
+          </div>
+          <div class="qa-divider"></div>
+
+          <div class="qa-block">
+            <div class="script-line">برام بگو تا الان به چه صورتی درس خوندی؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span></div>
+            <div class="field">
+              <label><svg class="ico3d ico3d-sm"><use href="#i-file"/></svg>۶. نحوه مطالعه دروس</label>
+              <input id="f_study_method" placeholder="مثلاً: تشریحی و خط‌به‌خط می‌خونه، روزی ۳ ساعت">
+            </div>
+          </div>
+          <div class="qa-divider"></div>
+
+          <div class="qa-block">
+            <div class="script-line">تست‌هات رو به چه روش‌هایی زدی و از چه نوع تست‌هایی (آموزشی، سنجشی، زمان‌دار و...) استفاده کردی؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span></div>
+            <div class="field">
+              <label><svg class="ico3d ico3d-sm"><use href="#i-target"/></svg>۷. وضعیت تست‌زنی</label>
+              <input id="f_test_method" placeholder="مثلاً: فقط تست آموزشی می‌زنه، زمان‌دار کار نکرده">
+            </div>
+          </div>
+          <div class="qa-divider"></div>
+
+          <div class="qa-block">
+            <div class="script-line">خوبه که دست به کار شدی؛ راستی خلاصه‌نویسی اصولی انجام دادی تا الان؟ چه‌جوری خلاصه‌نویسی می‌کنی؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span></div>
+            <div class="field">
+              <label><svg class="ico3d ico3d-sm"><use href="#i-pen"/></svg>۸. وضعیت خلاصه‌نویسی</label>
+              <input id="f_summary_method" placeholder="مثلاً: خلاصه‌نویسی منظم نداره">
+            </div>
+          </div>
+          <div class="qa-divider"></div>
+
+          <div class="qa-block">
+            <div class="script-line">مرورهات رو چه‌جوری و هر چند وقت یکبار انجام می‌دی؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span></div>
+            <div class="field">
+              <label><svg class="ico3d ico3d-sm"><use href="#i-clock"/></svg>۹. بازه و روش مرور</label>
+              <input id="f_review_method" placeholder="مثلاً: فقط شب امتحان مرور می‌کنه">
+            </div>
+          </div>
+
+          <div class="warn-box" style="margin-bottom:12px">
+            <svg class="ico3d ico3d-head"><use href="#i-warn"/></svg>
+            <div>هشدار مشاور: سؤالات را رگباری نپرسید؛ پس از هر پاسخ مکث کنید و مهم‌ترین «باگ» درسی را در کادر زیر ثبت کنید تا در مرحله ۱۰ دقیقاً به آن اشاره شود.</div>
+          </div>
+
+          <div class="field">
+            <label style="color:var(--danger)"><svg class="ico3d ico3d-sm"><use href="#i-warn"/></svg>باگ اصلی شناسایی‌شده (در مرحله ۱۰ خودکار خوانده می‌شود)</label>
+            <input id="f_bug" style="border-color:rgba(248,113,113,0.65);background:var(--danger-bg)" placeholder="مثلاً: نداشتن برنامه مرور و تست زمان‌دار">
+          </div>
+        </div>
+
+        <!-- مرحله ۶ -->
+        <div class="card" id="stage-6">
+          <div class="stage-head">
+            <span class="stage-badge"><svg class="ico3d ico3d-head"><use href="#i-target"/></svg><span class="stage-num">۶</span> آگاه‌سازی، ایجاد نیاز و چهار رکن کنکوری</span>
+          </div>
+          <div class="script-line">
+            <span class="bridge-tag">پل ارتباطی</span> خب عزیزم با توجه به چیزهایی که گفتی قبول داری که تا الان داشتی به روش مدرسه‌ای درس می‌خوندی و وارد فاز کنکور نشدی؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span> به نظرت این‌طوری می‌تونی به هدفت برسی؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span> دقیقاً چون کنکور قواعد خودش رو داره؛ راستی شما چهار رکن کنکوری درست درس خوندن رو که شامل <b>درست درس خوندن</b>، <b>درست تست زدن</b>، <b>درست اشکال‌یابی کردن</b> و <b>درست مرور کردن</b> می‌شه بلدی؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span> اگه دقت کرده باشی من اول همه‌ی این چهار مورد گفتم «درست»؛ یعنی مهمه همه‌شون اصولی انجام بشن تا تایمت هدر نره.
+          </div>
+        </div>
+
+        <!-- مرحله ۷ -->
+        <div class="card" id="stage-7">
+          <div class="stage-head">
+            <span class="stage-badge"><svg class="ico3d ico3d-head"><use href="#i-funnel"/></svg><span class="stage-num">۷</span> تصویرسازی فضای رقابت و چالش ذهنی</span>
+          </div>
+          <div class="script-line">
+            <span class="bridge-tag">پل ارتباطی</span> ببین چرا این «درست انجام دادن» این‌قدر حیاتی و سرنوشت‌سازه؟ چون قرار نیست فقط با خودت رقابت کنی؛ می‌دونی توی رشته <span class="dyn-var" data-bind="major">رشته</span> چند نفر رقیب داری؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span> برای رشته <span class="dyn-var" data-bind="major">رشته</span> تو حدود <span class="dyn-var" data-bind="competitors">۵۰۰ هزار</span> نفر رقیب داری که بخش زیادی‌شون دارن تلاش می‌کنن و هدف دارن <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span> اگه قرار بود همه با همون روش‌های معمولی قبول بشن الان توی جامعه کلی معلم و دکتر و مهندس و وکیل داشتیم <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span> شما ویژگی‌های یک رتبه‌برتر رو می‌دونی عزیزم؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span> بله، خیلی هم عالی.
+          </div>
+        </div>
+
+        <!-- مرحله ۸ -->
+        <div class="card" id="stage-8">
+          <div class="stage-head">
+            <span class="stage-badge"><svg class="ico3d ico3d-head"><use href="#i-info"/></svg><span class="stage-num">۸</span> معرفی مؤسسه گیلنا و هدیه ۳ میلیونی</span>
+          </div>
+
+          <div class="bridge-line">
+            <span class="bridge-tag">پل ارتباطی</span> دقیقاً همون ویژگی‌هایی که گفتی چیزیه که ما سال‌هاست روی بچه‌ها کار می‌کنیم تا به نتیجه برسن؛ مؤسسه ما، مؤسسه کنکور آسان است، انتشارات گیلنا از سال ۷۳ توسط استاد حسین احمدی تأسیس شده؛ بنیان‌گذار مشاوره و برنامه‌ریزی آنلاین و خالق آموزش دی‌وی‌دی و آنلاین.
+          </div>
+
+          <div class="qa-block">
+            <div class="script-line">شما چقدر با مؤسسه ما و این مسائل آموزشی و مشاوره‌ای آشنایی داری؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span></div>
+            <div class="field">
+              <label><svg class="ico3d ico3d-sm"><use href="#i-info"/></svg>میزان آشنایی با مؤسسه</label>
+              <input id="f_familiarity" placeholder="از تلگرام / تلویزیون / آشنایی کامل...">
+            </div>
+          </div>
+
+          <div class="qa-divider"></div>
+
+          <div class="script-line">
+            حالا چون شما شماره‌تون رو برای اولین بار در سامانه انتشارات گیلنا ثبت کرده بودین، یک جلسه مشاوره به ارزش <b>سه میلیون تومان</b> به صورت هدیه به شما تعلق گرفته که توی این جلسه قراره دقیقاً همون چهار رکن کنکوری، طرز فکر طراح سؤال و اصول رتبه‌برترها رو اختصاصی برای خودت باز کنیم <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span> مایلی از این هدیه ارزشمندت استفاده کنی؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span>
+          </div>
+        </div>
+
+        <!-- مرحله ۹ -->
+        <div class="card" id="stage-9">
+          <div class="stage-head">
+            <span class="stage-badge"><svg class="ico3d ico3d-head"><use href="#i-clock"/></svg><span class="stage-num">۹</span> شرط حضور اولیا، ست تایم ۲۴ ساعته و پیام‌رسان</span>
+          </div>
+
+          <div class="bridge-line">
+            <span class="bridge-tag">پل ارتباطی</span> عالیه خوشحالم که برای آینده‌ت ارزش قائلی؛ فقط برای اینکه این جلسه بیشترین خروجی رو برات داشته باشه، باید یکی از اعضای خانواده که بیشتر پیگیر درس شماست (حامیت) کنارتون باشه و صحبت‌های مشاورمون رو بشنوه.
+          </div>
+
+          <div class="qa-block">
+            <div class="script-line">خب عزیزم <span class="dyn-var" data-bind="supporter">حامی</span> چه ساعتی خونه هستن؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span></div>
+            <div class="field">
+              <label><svg class="ico3d ico3d-sm"><use href="#i-home"/></svg>ساعت حضور حامی در منزل</label>
+              <input id="f_supporter_home" placeholder="مثلاً: عصرها از ساعت ۱۷ به بعد">
+            </div>
+          </div>
+
+          <div class="qa-divider"></div>
+
+          <div class="qa-block">
+            <div class="script-line">
+              بذار سامانه رو چک کنم... <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span> تایم خالی <span class="dyn-var" data-bind="session">تایم جلسه</span> رو برای شما در نظر می‌گیریم.
+            </div>
+            <div class="field">
+              <label><svg class="ico3d ico3d-sm"><use href="#i-clock"/></svg>روز و ساعت فیکس‌شده جلسه (۲۴ ساعته)</label>
+              <div class="time-box">
+                <select id="f_sched_day">
+                  <option value="شنبه">شنبه</option>
+                  <option value="یکشنبه">یکشنبه</option>
+                  <option value="دوشنبه">دوشنبه</option>
+                  <option value="سه‌شنبه">سه‌شنبه</option>
+                  <option value="چهارشنبه">چهارشنبه</option>
+                  <option value="پنج‌شنبه">پنج‌شنبه</option>
+                  <option value="جمعه">جمعه</option>
+                </select>
+                <div class="time-grid-ltr">
+                  <div class="time-col">
+                    <span class="time-col-lbl">ساعت</span>
+                    <div class="stepper">
+                      <button type="button" class="step-btn" data-step="h" data-dir="-1">−</button>
+                      <span class="step-val" id="valHour">17</span>
+                      <button type="button" class="step-btn" data-step="h" data-dir="1">+</button>
+                    </div>
+                  </div>
+                  <span class="time-sep">:</span>
+                  <div class="time-col">
+                    <span class="time-col-lbl">دقیقه</span>
+                    <div class="stepper">
+                      <button type="button" class="step-btn" data-step="m" data-dir="-5">−</button>
+                      <span class="step-val" id="valMin">00</span>
+                      <button type="button" class="step-btn" data-step="m" data-dir="5">+</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="time-preview" id="timePreview">زمان انتخابی: شنبه — ساعت 17:00</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="qa-divider"></div>
+
+          <div class="script-line">
+            فقط یه نکته خیلی مهم: اگه به هر دلیلی نتونستی سر جلسه مشاوره حاضر بشی حتماً <b>چهار ساعت قبل از جلسه</b> اطلاع بده؛ اگر اطلاع ندی و حاضر نشی، تایم جلسه مشاوره هدیه‌ت که ارزشش <b>سه میلیون تومان</b> هست می‌سوزه! پس حتماً زودتر خبر بده تا تایم جدید برات فیکس بشه و این فرصتت حیف نشه.
+          </div>
+
+          <div class="qa-divider"></div>
+
+          <div class="qa-block">
+            <div class="script-line">کدوم برنامه ارتباطی برات اوکی هست که من توی سامانه برات ثبت کنم؟ روبیکا یا تلگرام؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span></div>
+            <div class="field">
+              <label><svg class="ico3d ico3d-sm"><use href="#i-chat"/></svg>پیام‌رسان ثبت‌شده</label>
+              <div class="chip-group" data-chip-target="f_messenger">
+                <button type="button" class="chip-btn" data-val="تلگرام">تلگرام</button>
+                <button type="button" class="chip-btn" data-val="روبیکا">روبیکا</button>
+              </div>
+              <input type="hidden" id="f_messenger">
+            </div>
+          </div>
+
+          <div class="qa-divider"></div>
+
+          <div class="qa-block">
+            <div class="script-line">راستی <span class="dyn-var" data-bind="name">نام دانش‌آموز</span> جان فامیلی من یادت هست؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span></div>
+            <div class="field">
+              <label><svg class="ico3d ico3d-sm"><use href="#i-check"/></svg>تذکر کنسلی (۴ ساعت قبل) و ذخیره شماره</label>
+              <div class="chip-group" data-chip-target="f_cancel_warn">
+                <button type="button" class="chip-btn active" data-val="انجام شد">انجام شد</button>
+                <button type="button" class="chip-btn" data-val="نشد">نشد</button>
+              </div>
+              <input type="hidden" id="f_cancel_warn" value="انجام شد">
+            </div>
+          </div>
+        </div>
+
+        <!-- مرحله ۱۰ -->
+        <div class="card" id="stage-10">
+          <div class="stage-head">
+            <span class="stage-badge"><svg class="ico3d ico3d-head"><use href="#i-check"/></svg><span class="stage-num">۱۰</span> انگیزه‌بخشی، نظریه کارشناس و ثبت نهایی</span>
+          </div>
+
+          <div class="script-line">
+            <span class="bridge-tag">پل ارتباطی</span> عالیه پس همه چیز توی سامانه برات فیکس شد. عزیزم اصلاً نگران نباش، با همدیگه این مسیر رو جلو می‌ریم و اون باگ <span class="dyn-var" data-bind="bug">باگ اصلی</span> رو به صورت تخصصی و اصولی با هم حل می‌کنیم. منتظر تماس همکار من باش برای مشاوره تخصصی و حرفه‌ای مختص به خودت با توجه به ویژگی‌ها و اطلاعاتی که من براشون داخل سامانه ثبت کردم. خب، سؤالی نداری <span class="dyn-var" data-bind="name">نام دانش‌آموز</span> جان؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span> موفق باشی عزیزم خدانگهدارت.
+          </div>
+
+          <div class="field" style="margin-bottom:10px">
+            <label><svg class="ico3d ico3d-sm"><use href="#i-file"/></svg>نظریه کارشناس (تحلیل و جمع‌بندی مشاور تماس اول)</label>
+            <textarea id="f_expert_note" placeholder="تحلیل انگیزه، توان مالی، نکات کلیدی برای مشاور تخصصی..."></textarea>
+          </div>
+
+          <div class="field" style="margin-bottom:14px">
+            <label><svg class="ico3d ico3d-sm"><use href="#i-funnel"/></svg>وضعیت فایل در قیف CRM</label>
+            <select id="f_status">
+              <option value="جلسه فیکس شد">جلسه فیکس شد</option>
+              <option value="لید جدید">لید جدید</option>
+              <option value="نیاز به تماس مجدد">نیاز به تماس مجدد</option>
+              <option value="در انتظار تایم">در انتظار تایم</option>
+              <option value="منتقل‌شده به مشاور تخصصی">منتقل‌شده به مشاور تخصصی</option>
+              <option value="ثبت‌نام قطعی">ثبت‌نام قطعی</option>
+              <option value="بایگانی">بایگانی</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-primary">
+            <svg class="ico3d"><use href="#i-save"/></svg>
+            ثبت فایل و مشاهده خروجی نهایی
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       تب ۲: داشبورد CRM (با باکس یادآوری روی کارت + تماس مستقیم دانش‌آموز و حامی)
+       ====================================================================== -->
+  <section id="tab-crm" class="tab-pane">
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="filter-bar">
+      <input id="searchInput" placeholder="جستجوی نام، شماره، شهر، باگ یا یادآوری...">
+      <select id="filterStatus">
+        <option value="">همه وضعیت‌ها</option>
+        <option value="لید جدید">لید جدید</option>
+        <option value="نیاز به تماس مجدد">نیاز به تماس مجدد</option>
+        <option value="در انتظار تایم">در انتظار تایم</option>
+        <option value="جلسه فیکس شد">جلسه فیکس شد</option>
+        <option value="منتقل‌شده به مشاور تخصصی">منتقل‌شده به مشاور تخصصی</option>
+        <option value="ثبت‌نام قطعی">ثبت‌نام قطعی</option>
+        <option value="بایگانی">بایگانی</option>
+      </select>
+      <select id="filterMajor">
+        <option value="">همه رشته‌ها</option>
+        <option value="تجربی">تجربی</option>
+        <option value="انسانی">انسانی</option>
+        <option value="ریاضی">ریاضی</option>
+        <option value="متوسطه اول">متوسطه اول</option>
+        <option value="هنر / زبان">هنر / زبان</option>
+      </select>
+    </div>
+
+    <div class="view-toggle-bar">
+      <button type="button" class="tool-chip accent" data-crm-view="cards"><svg class="ico3d ico3d-sm"><use href="#i-dash"/></svg>نمای کارتی</button>
+      <button type="button" class="tool-chip" data-crm-view="table"><svg class="ico3d ico3d-sm"><use href="#i-list"/></svg>نمای جدولی</button>
+    </div>
+
+    <div class="leads-grid" id="leadsGrid"></div>
+
+    <div class="crm-table-wrap" id="crmTableWrap" style="display:none">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>نام و فامیل</th>
+            <th>پایه و رشته</th>
+            <th>زمان جلسه</th>
+            <th>یادآوری</th>
+            <th>وضعیت</th>
+            <th>تماس مستقیم</th>
+            <th>عملیات</th>
+          </tr>
+        </thead>
+        <tbody id="crmTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       تب ۳: برنامه روزانه
+       ====================================================================== -->
+  <section id="tab-schedule" class="tab-pane">
+    <div class="card">
+      <div style="font-size:16px;font-weight:700;color:var(--accent);margin-bottom:12px;display:flex;align-items:center;gap:8px">
+        <svg class="ico3d ico3d-head"><use href="#i-cal"/></svg>برنامه روزانه جلسات مشاوره
+      </div>
+
+      <div class="chip-group" id="schedDayFilter" style="margin-bottom:12px">
+        <button type="button" class="chip-btn active" data-day="همه">همه روزها</button>
+        <button type="button" class="chip-btn" data-day="شنبه">شنبه</button>
+        <button type="button" class="chip-btn" data-day="یکشنبه">یکشنبه</button>
+        <button type="button" class="chip-btn" data-day="دوشنبه">دوشنبه</button>
+        <button type="button" class="chip-btn" data-day="سه‌شنبه">سه‌شنبه</button>
+        <button type="button" class="chip-btn" data-day="چهارشنبه">چهارشنبه</button>
+        <button type="button" class="chip-btn" data-day="پنج‌شنبه">پنج‌شنبه</button>
+        <button type="button" class="chip-btn" data-day="جمعه">جمعه</button>
+      </div>
+
+      <div class="sched-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>نام و نام خانوادگی</th>
+              <th>روز و ساعت مشاوره</th>
+              <th>پایه و رشته</th>
+              <th>شماره تماس دانش‌آموز</th>
+              <th>تماس مستقیم</th>
+              <th>فایل</th>
+            </tr>
+          </thead>
+          <tbody id="schedTableBody"></tbody>
+        </table>
+      </div>
+      <div class="sched-cards" id="schedCards"></div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       تب ۴: مدیر فونت اختصاصی آفلاین (IndexedDB) + خروجی اکسل و بکاپ
+       ====================================================================== -->
+  <section id="tab-backup" class="tab-pane">
+    <div class="card">
+      <div class="stage-head">
+        <span class="stage-badge"><svg class="ico3d ico3d-head"><use href="#i-font"/></svg>مدیریت فونت‌های اختصاصی (اجرا و ذخیره دائمی آفلاین)</span>
+      </div>
+      <p style="font-size:13.5px;color:var(--muted);margin-top:0">
+        هر فایل فونت دلخواه (<code>.ttf</code>، <code>.otf</code>، <code>.woff</code>، <code>.woff2</code>) را از گوشی یا کامپیوتر انتخاب کنید تا بلافاصله روی سامانه اجرا شود و برای همیشه در حافظه آفلاین ذخیره بماند.
+      </p>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+        <label class="btn-primary" style="flex:1;min-width:220px;cursor:pointer">
+          <svg class="ico3d"><use href="#i-up"/></svg>افزودن و اجرای فوری فونت جدید
+          <input type="file" id="fontFileInput" multiple accept=".ttf,.otf,.woff,.woff2" style="display:none">
+        </label>
+        <button type="button" class="btn-secondary" id="btnResetDefaultFont">بازگشت به فونت پیش‌فرض</button>
+      </div>
+
+      <!-- پیش‌نمایش زنده فونت فعال -->
+      <div class="font-preview-box">
+        <div style="font-size:12px;color:var(--muted);font-weight:700">پیش‌نمایش زنده فونت فعال:</div>
+        <div class="font-preview-title">تیتر نمونه: سامانه CRM و اسکریپت زنده تماس گیلنا</div>
+        <div class="font-preview-body">متن نمونه: سلام وقتتون بخیر، تماس گرفتم یه شناخت اولیه از وضعیت درسیت پیدا کنم تا دقیقاً مشاور مناسب خودت رو برات انتخاب کنیم.</div>
+        <div class="font-preview-kpi">۰۱۲۳۴۵۶۷۸۹ — 0123456789</div>
+      </div>
+
+      <!-- انتخاب نحوه اعمال فونت -->
+      <div class="font-mode-box">
+        <div class="chip-group" style="margin-bottom:10px" id="fontApplyModeGroup">
+          <button type="button" class="chip-btn active" data-font-mode="all">اعمال روی کل سامانه</button>
+          <button type="button" class="chip-btn" data-font-mode="split">تفکیک بخش‌ها</button>
+        </div>
+
+        <div id="fontAllWrap" class="field">
+          <label>فونت فعال برای کل سامانه</label>
+          <select id="selFontAll"></select>
+        </div>
+
+        <div id="fontSplitWrap" class="field-grid three-col" style="display:none">
+          <div class="field">
+            <label>۱. فونت متن و اسکریپت</label>
+            <select id="selFontBody"></select>
+          </div>
+          <div class="field">
+            <label>۲. فونت تیتر مراحل</label>
+            <select id="selFontTitle"></select>
+          </div>
+          <div class="field">
+            <label>۳. فونت عنوان و اعداد KPI</label>
+            <select id="selFontBrand"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- لیست فونت‌های ذخیره‌شده در IndexedDB -->
+      <div style="font-size:13.5px;font-weight:700;color:var(--accent);margin-top:14px">فونت‌های ذخیره‌شده در حافظه آفلاین:</div>
+      <div id="savedFontsList" class="font-item-list"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:16px;font-weight:700;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;gap:8px">
+        <svg class="ico3d ico3d-head"><use href="#i-db"/></svg>خروجی اکسل فارسی و بکاپ کامل
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button type="button" class="btn-secondary" id="btnExportCSV">
+          <svg class="ico3d ico3d-sm"><use href="#i-down"/></svg>دانلود اکسل فارسی (CSV)
+        </button>
+        <button type="button" class="btn-secondary" id="btnExportJSON">
+          <svg class="ico3d ico3d-sm"><use href="#i-save"/></svg>دانلود بکاپ کامل (JSON)
+        </button>
+        <label class="btn-secondary" style="cursor:pointer">
+          <svg class="ico3d ico3d-sm"><use href="#i-up"/></svg>بازیابی بکاپ (JSON)
+          <input type="file" id="importJsonInput" accept=".json" style="display:none">
+        </label>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- دکمه شناور بهانه‌های رایج -->
+<button type="button" class="fab-obj" id="btnOpenObj">
+  <svg class="ico3d ico3d-nav"><use href="#i-shield"/></svg>بهانه‌های رایج
+</button>
+
+<!-- نوار ناوبری پایین ۴ تبه اندروید -->
+<nav class="bottom-nav">
+  <button type="button" class="active" data-tab="script"><svg class="ico3d ico3d-nav"><use href="#i-mic"/></svg><span>اسکریپت</span></button>
+  <button type="button" data-tab="crm"><svg class="ico3d ico3d-nav"><use href="#i-dash"/></svg><span>داشبورد</span></button>
+  <button type="button" data-tab="schedule"><svg class="ico3d ico3d-nav"><use href="#i-cal"/></svg><span>برنامه روزانه</span></button>
+  <button type="button" data-tab="backup"><svg class="ico3d ico3d-nav"><use href="#i-gear"/></svg><span>فونت و بکاپ</span></button>
+</nav>
+
+<!-- مودال خروجی نهایی -->
+<div class="modal-backdrop" id="outputModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-title"><svg class="ico3d"><use href="#i-file"/></svg>خروجی نهایی فایل دانش‌آموز</span>
+      <button type="button" class="tool-chip" data-close-modal="outputModal"><svg class="ico3d ico3d-sm"><use href="#i-close"/></svg>بستن</button>
+    </div>
+    <pre class="output-pre" id="outputText"></pre>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button type="button" class="btn-primary" id="btnCopyOut" style="min-height:48px;font-size:14px">
+        <svg class="ico3d ico3d-sm"><use href="#i-copy"/></svg>کپی تلگرام / روبیکا
+      </button>
+      <button type="button" class="btn-secondary" id="btnShareOut">
+        <svg class="ico3d ico3d-sm"><use href="#i-share"/></svg>اشتراک‌گذاری
+      </button>
+      <button type="button" class="btn-secondary" id="btnPrintOut" style="grid-column:1 / -1">
+        <svg class="ico3d ico3d-sm"><use href="#i-print"/></svg>چاپ / ذخیره PDF
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- مودال ویرایش سریع یادآوری (برای نمای جدولی) -->
+<div class="modal-backdrop" id="reminderModal">
+  <div class="modal-box" style="max-width:460px">
+    <div class="modal-head">
+      <span class="modal-title" style="color:var(--warn)"><svg class="ico3d"><use href="#i-note"/></svg>یادآوری دانش‌آموز</span>
+      <button type="button" class="tool-chip" data-close-modal="reminderModal"><svg class="ico3d ico3d-sm"><use href="#i-close"/></svg></button>
+    </div>
+    <div id="remModalName" style="font-weight:700;margin-bottom:8px;font-size:14px"></div>
+    <textarea id="remModalInput" class="reminder-input" style="min-height:110px;margin-bottom:12px" placeholder="یادآوری پیگیری را اینجا بنویسید..."></textarea>
+    <button type="button" class="btn-primary" id="btnSaveRemModal"><svg class="ico3d"><use href="#i-save"/></svg>ذخیره یادآوری</button>
+  </div>
+</div>
+
+<!-- مودال بهانه‌های رایج -->
+<div class="modal-backdrop" id="objModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-title"><svg class="ico3d"><use href="#i-shield"/></svg>راهنمای سریع پاسخ به بهانه‌های رایج</span>
+      <button type="button" class="tool-chip" data-close-modal="objModal"><svg class="ico3d ico3d-sm"><use href="#i-close"/></svg>بستن</button>
+    </div>
+    <div class="card" style="background:var(--surface2);margin-bottom:10px">
+      <div style="color:var(--accent);font-weight:700;margin-bottom:4px">۱. «شماره مامان/بابام رو نمی‌تونم بدم»</div>
+      <div style="font-size:13.5px">«کاملاً حق داری عزیزم؛ ما به هیچ وجه مزاحم ایشون نمی‌شیم و بی‌اجازه تماس نمی‌گیریم. ثبت شماره فقط برای احراز هویت توی سامانه و اینه که موقع جلسه مشاوره هدیه، خودشون در جریان روند درسیت باشن.»</div>
+    </div>
+    <div class="card" style="background:var(--surface2);margin-bottom:10px">
+      <div style="color:var(--accent);font-weight:700;margin-bottom:4px">۲. «خودم تصمیم می‌گیرم نیازی نیست اولیا باشن»</div>
+      <div style="font-size:13.5px">«آفرین به این استقلالت؛ اما توی مسیر کنکور همراهی و درک خانواده نصف مسیره. حضورشون توی این جلسه باعث می‌شه تو خونه فضای آروم‌تر و حمایت بیشتری برات بسازن.»</div>
+    </div>
+    <div class="card" style="background:var(--surface2);margin-bottom:0">
+      <div style="color:var(--accent);font-weight:700;margin-bottom:4px">۳. «فعلاً وقت ندارم / بعداً خبر می‌دم»</div>
+      <div style="font-size:13.5px">«چون این جلسه هدیه سه میلیونی ظرفیت محدودی داره بیا یه تایم سبک برای یکی دو روز دیگه برات رزرو کنم که هدیه‌ت نسوزه؛ اگه مشکلی پیش اومد همون‌طور که گفتم چهار ساعت قبلش بهم بگو تا جابه‌جاش کنم.»</div>
+    </div>
+  </div>
+</div>
+
+<!-- مودال تأیید حذف -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal-box" style="max-width:400px">
+    <div class="modal-head">
+      <span class="modal-title" style="color:var(--danger)"><svg class="ico3d"><use href="#i-warn"/></svg>تأیید حذف</span>
+      <button type="button" class="tool-chip" data-close-modal="confirmModal"><svg class="ico3d ico3d-sm"><use href="#i-close"/></svg></button>
+    </div>
+    <p id="confirmMsg" style="margin:0 0 14px;font-size:14px">آیا از حذف این مورد مطمئن هستید؟</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button type="button" class="btn-secondary btn-danger" id="btnConfirmYes">بله، حذف شود</button>
+      <button type="button" class="btn-secondary" data-close-modal="confirmModal">انصراف</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- پایان #appRoot -->
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  'use strict';
+
+  /* ==========================================================================
+     ۰. منطق دروازه ورود سه‌بعدی نئونی (رمز عبور دقیق و حساس به حروف: Ul52)
+     ========================================================================== */
+  const REQUIRED_PASS = 'Ul52';
+  const loginGate = document.getElementById('loginGate');
+  const appRoot = document.getElementById('appRoot');
+  const loginForm = document.getElementById('loginForm');
+  const loginUserInp = document.getElementById('loginUsername');
+  const loginPassInp = document.getElementById('loginPassword');
+  const loginPassWrap = document.getElementById('loginPassWrap');
+  const loginErrorMsg = document.getElementById('loginErrorMsg');
+  const btnToggleLoginPass = document.getElementById('btnToggleLoginPass');
+  const loginEyeIcon = document.getElementById('loginEyeIcon');
+
+  /* افکت چرخش سه‌بعدی (3D Tilt) کارت لاگین با حرکت موس در دسکتاپ */
+  if (loginGate && loginForm) {
+    loginGate.addEventListener('mousemove', function (e) {
+      if (window.innerWidth < 900) return;
+      const rect = loginForm.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      const rx = (-y * 12).toFixed(2);
+      const ry = (x * 12).toFixed(2);
+      loginForm.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    });
+    loginGate.addEventListener('mouseleave', function () {
+      loginForm.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    });
+  }
+
+  /* دکمه نمایش / مخفی کردن رمز عبور */
+  if (btnToggleLoginPass && loginPassInp && loginEyeIcon) {
+    btnToggleLoginPass.addEventListener('click', function () {
+      const isPass = loginPassInp.type === 'password';
+      loginPassInp.type = isPass ? 'text' : 'password';
+      loginEyeIcon.innerHTML = isPass ? '<use href="#i-eye-off"/>' : '<use href="#i-eye"/>';
+    });
+  }
+
+  /* پاک کردن حالت خطا هنگام تایپ مجدد */
+  if (loginPassInp) {
+    loginPassInp.addEventListener('input', function () {
+      loginPassWrap?.classList.remove('is-error');
+      if (loginErrorMsg) loginErrorMsg.textContent = '';
+    });
+  }
+
+  /* بررسی دقیق رمز عبور Ul52 */
+  if (loginForm) {
+    loginForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const enteredPass = loginPassInp ? loginPassInp.value : '';
+      if (enteredPass === REQUIRED_PASS) {
+        loginPassWrap?.classList.remove('is-error');
+        if (loginErrorMsg) loginErrorMsg.textContent = '';
+
+        /* پر کردن اختیاری نام مشاور تماس اول در صورت خالی بودن */
+        const uname = (loginUserInp?.value || '').trim();
+        const cField = document.getElementById('f_counselor');
+        if (uname && cField && !cField.value.trim()) {
+          cField.value = uname;
+          try { localStorage.setItem('gilna_counselor_v10', JSON.stringify(uname)); } catch (err) {}
+          cField.dispatchEvent(new Event('input'));
+        }
+
+        loginGate.classList.add('login-exit');
+        setTimeout(function () {
+          loginGate.style.display = 'none';
+          if (appRoot) appRoot.style.display = 'block';
+        }, 420);
+      } else {
+        loginPassWrap?.classList.add('is-error');
+        if (loginErrorMsg) loginErrorMsg.textContent = 'رمز عبور نادرست است! دسترسی مجاز نیست.';
+        loginForm.classList.remove('shake');
+        void loginForm.offsetWidth;
+        loginForm.classList.add('shake');
+        loginPassInp?.focus();
+      }
+    });
+  }
+
+  /* دکمه قفل سامانه در هدر اصلی */
+  document.getElementById('btnLockApp')?.addEventListener('click', function () {
+    if (appRoot) appRoot.style.display = 'none';
+    if (loginPassInp) {
+      loginPassInp.value = '';
+      loginPassInp.type = 'password';
+    }
+    if (loginEyeIcon) loginEyeIcon.innerHTML = '<use href="#i-eye"/>';
+    loginPassWrap?.classList.remove('is-error');
+    if (loginErrorMsg) loginErrorMsg.textContent = '';
+    if (loginGate) {
+      loginGate.classList.remove('login-exit');
+      loginGate.style.display = 'flex';
+    }
+    loginPassInp?.focus();
+  });
+
+  /* ==========================================================================
+     ۱. ابزارهای پایه، آیکون‌ها، ذخیره‌سازی امن و تبدیل شماره تلفن
+     ========================================================================== */
+  const DEFAULT_FONT_STACK = "Tahoma, 'Segoe UI', system-ui, -apple-system, sans-serif";
+
+  const I3D = {
+    phone: '<svg class="ico3d ico3d-sm"><use href="#i-phone"/></svg>',
+    clock: '<svg class="ico3d ico3d-sm"><use href="#i-clock"/></svg>',
+    pin:   '<svg class="ico3d ico3d-sm"><use href="#i-pin"/></svg>',
+    grad:  '<svg class="ico3d ico3d-sm"><use href="#i-grad"/></svg>',
+    warn:  '<svg class="ico3d ico3d-sm"><use href="#i-warn"/></svg>',
+    file:  '<svg class="ico3d ico3d-sm"><use href="#i-file"/></svg>',
+    pen:   '<svg class="ico3d ico3d-sm"><use href="#i-pen"/></svg>',
+    trash: '<svg class="ico3d ico3d-sm"><use href="#i-trash"/></svg>',
+    note:  '<svg class="ico3d ico3d-sm"><use href="#i-note"/></svg>'
+  };
+
+  const STATUSES = [
+    'لید جدید', 'نیاز به تماس مجدد', 'در انتظار تایم',
+    'جلسه فیکس شد', 'منتقل‌شده به مشاور تخصصی', 'ثبت‌نام قطعی', 'بایگانی'
+  ];
+
+  const SafeStorage = {
+    get(k, d) {
+      try {
+        const v = localStorage.getItem(k);
+        return v !== null ? JSON.parse(v) : d;
+      } catch (e) { return d; }
+    },
+    set(k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+    }
+  };
+
+  function getEl(id) { return document.getElementById(id); }
+
+  function escHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, s => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[s]));
+  }
+
+  function toast(msg) {
+    const t = getEl('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function sanitizePhone(num) {
+    if (!num) return '';
+    const map = {
+      '۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9',
+      '٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'
+    };
+    const converted = String(num).replace(/[۰-۹٠-٩]/g, ch => map[ch] || ch).trim();
+    const hasPlus = converted.startsWith('+');
+    const digits = converted.replace(/\D/g, '');
+    if (!digits) return '';
+    return (hasPlus ? '+' : '') + digits;
+  }
+
+  function renderCallLink(rawPhone, label, typeClass) {
+    const clean = sanitizePhone(rawPhone);
+    if (clean) {
+      return `<a href="tel:${clean}" class="call-btn ${typeClass}">${I3D.phone}<span>${label}</span></a>`;
+    }
+    return `<a href="javascript:void(0)" class="call-btn call-disabled" data-no-phone="1">${I3D.phone}<span>${label}</span></a>`;
+  }
+
+  function getTodayJalali() {
+    const g = new Date();
+    let gy = g.getFullYear(), gm = g.getMonth() + 1, gd = g.getDate();
+    const g_d_m = [0,31,59,90,120,151,181,212,243,273,304,334];
+    let jy = (gy <= 1600) ? 0 : 979;
+    gy -= (gy <= 1600) ? 621 : 1600;
+    const gy2 = (gm > 2) ? (gy + 1) : gy;
+    let days = (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) - 80 + gd + g_d_m[gm - 1];
+    jy += 33 * Math.floor(days / 12053); days %= 12053;
+    jy += 4 * Math.floor(days / 1461); days %= 1461;
+    if (days > 365) { jy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+    const jm = (days < 186) ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+    const jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
+    return `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
+  }
+
+  /* ==========================================================================
+     ۲. داده‌های اولیه تمیز (۱ فایل نمونه، بدون نام پیش‌فرض مشاور)
+     ========================================================================== */
+  let schedHour = 17;
+  let schedMin = 0;
+  let activeSchedDay = 'همه';
+  let crmViewMode = 'cards';
+  let pendingDelete = null;
+  let editingRemLeadId = null;
+
+  const defaultLeads = [
+    {
+      id: 'sample-1',
+      name: 'سارا احمدی',
+      phone: '09161112233',
+      location: 'خوزستان، اهواز',
+      grade: 'دوازدهم',
+      major: 'تجربی',
+      motivation: 'علاقه شخصی به پزشکی',
+      goal: 'پزشکی دانشگاه جندی‌شاپور',
+      supporter: 'مادر',
+      supporterPhone: '09162223344',
+      mother: 'معلم، لیسانس',
+      father: 'کارمند، لیسانس',
+      school: 'نمونه‌دولتی',
+      personality: 'جنگل (برونگرا)',
+      hobby: 'زبان و والیبال',
+      device: 'گوشی و لپ‌تاپ',
+      tutor: 'کلاس زیست آنلاین',
+      exam: 'آزمون قلم‌چی',
+      books: 'خیلی سبز زیست و شیمی',
+      familySupport: 'همراهی کامل خانواده',
+      studyMethod: 'مطالعه تشریحی خوب',
+      testMethod: 'تست آموزشی می‌زنه، زمان‌دار ضعیف',
+      summaryMethod: 'خلاصه‌نویسی پراکنده',
+      reviewMethod: 'مرور منظم نداره',
+      bug: 'نداشتن برنامه مرور و تست زمان‌دار',
+      familiarity: 'کانال تلگرام گیلنا',
+      supporterHome: 'عصرها از ۱۷ به بعد',
+      schedDay: 'شنبه',
+      schedTime: '17:30',
+      messenger: 'تلگرام',
+      cancelWarn: 'انجام شد',
+      expertNote: 'دانش‌آموز باانگیزه، مناسب مشاور پیگیر و صمیمی.',
+      reminder: '۲ ساعت قبل از جلسه با مادرش هماهنگ شود.',
+      counselor: '',
+      date: getTodayJalali(),
+      status: 'جلسه فیکس شد'
+    }
+  ];
+
+  let leads = SafeStorage.get('gilna_leads_v10', defaultLeads);
+  const savedCounselor = SafeStorage.get('gilna_counselor_v10', '');
+  if (getEl('f_counselor') && savedCounselor) getEl('f_counselor').value = savedCounselor;
+
+  function saveLeads() { SafeStorage.set('gilna_leads_v10', leads); }
+
+  /* ==========================================================================
+     ۳. مدیر فونت اختصاصی آفلاین (IndexedDB + Base64 + FontFace API)
+     ========================================================================== */
+  const FONT_DB_NAME = 'GilnaCustomFontsDB';
+  const FONT_STORE = 'fonts';
+  let savedFonts = [];
+  let fontSettings = SafeStorage.get('gilna_font_settings_v10', {
+    mode: 'all', all: '', body: '', title: '', brand: ''
+  });
+
+  function openFontDB() {
+    return new Promise((res, rej) => {
+      if (!window.indexedDB) { rej(new Error('No IndexedDB')); return; }
+      const req = indexedDB.open(FONT_DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains(FONT_STORE)) {
+          req.result.createObjectStore(FONT_STORE, { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = () => res(req.result);
+      req.onerror = () => rej(req.error);
+    });
+  }
+
+  function getFontMimeAndFormat(filename) {
+    const ext = (filename.split('.').pop() || '').toLowerCase();
+    if (ext === 'woff2') return { mime: 'font/woff2', format: 'woff2' };
+    if (ext === 'woff') return { mime: 'font/woff', format: 'woff' };
+    if (ext === 'otf') return { mime: 'font/otf', format: 'opentype' };
+    return { mime: 'font/ttf', format: 'truetype' };
+  }
+
+  function arrayBufferToBase64(buffer) {
+    const bytes = new Uint8Array(buffer);
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  function rebuildDynamicFontStyles() {
+    const styleEl = getEl('dynamicFontsStyle');
+    if (!styleEl) return;
+    const rules = savedFonts.map(f => {
+      const fmt = getFontMimeAndFormat(f.name).format;
+      return `@font-face { font-family: '${f.familyName}'; src: url('${f.dataUrl}') format('${fmt}'); font-display: swap; }`;
+    }).join('\n');
+    styleEl.textContent = rules;
+  }
+
+  function applyActiveFonts() {
+    SafeStorage.set('gilna_font_settings_v10', fontSettings);
+    const getStack = (family) => family ? `'${family}', ${DEFAULT_FONT_STACK}` : DEFAULT_FONT_STACK;
+
+    let bodyStack, titleStack, brandStack;
+    if (fontSettings.mode === 'split') {
+      bodyStack = getStack(fontSettings.body);
+      titleStack = getStack(fontSettings.title || fontSettings.body);
+      brandStack = getStack(fontSettings.brand || fontSettings.title || fontSettings.body);
+    } else {
+      const allStack = getStack(fontSettings.all);
+      bodyStack = allStack;
+      titleStack = allStack;
+      brandStack = allStack;
+    }
+
+    document.documentElement.style.setProperty('--font-body', bodyStack);
+    document.documentElement.style.setProperty('--font-title', titleStack);
+    document.documentElement.style.setProperty('--font-brand', brandStack);
+    document.body.style.fontFamily = bodyStack;
+    renderFontManagerUI();
+  }
+
+  function renderFontManagerUI() {
+    /* حالت اعمال فونت */
+    document.querySelectorAll('#fontApplyModeGroup button').forEach(b => {
+      b.classList.toggle('active', b.dataset.fontMode === fontSettings.mode);
+    });
+    const allWrap = getEl('fontAllWrap');
+    const splitWrap = getEl('fontSplitWrap');
+    if (allWrap) allWrap.style.display = fontSettings.mode === 'all' ? 'block' : 'none';
+    if (splitWrap) splitWrap.style.display = fontSettings.mode === 'split' ? 'grid' : 'none';
+
+    /* پر کردن لیست‌های کشویی */
+    const optsHtml = '<option value="">فونت پیش‌فرض سیستم</option>' +
+      savedFonts.map(f => `<option value="${escHtml(f.familyName)}">${escHtml(f.name)}</option>`).join('');
+
+    const selAll = getEl('selFontAll');
+    const selBody = getEl('selFontBody');
+    const selTitle = getEl('selFontTitle');
+    const selBrand = getEl('selFontBrand');
+    if (selAll) { selAll.innerHTML = optsHtml; selAll.value = fontSettings.all || ''; }
+    if (selBody) { selBody.innerHTML = optsHtml; selBody.value = fontSettings.body || ''; }
+    if (selTitle) { selTitle.innerHTML = optsHtml; selTitle.value = fontSettings.title || ''; }
+    if (selBrand) { selBrand.innerHTML = optsHtml; selBrand.value = fontSettings.brand || ''; }
+
+    /* لیست فونت‌های ذخیره‌شده */
+    const listEl = getEl('savedFontsList');
+    if (!listEl) return;
+    if (!savedFonts.length) {
+      listEl.innerHTML = '<div style="font-size:13px;color:var(--muted);padding:10px;background:var(--input);border-radius:10px;border:1px dashed var(--border)">هنوز فونتی وارد نکرده‌اید. از دکمه «افزودن و اجرای فوری فونت جدید» استفاده کنید.</div>';
+      return;
+    }
+    listEl.innerHTML = savedFonts.map(f => {
+      const isActiveAll = fontSettings.mode === 'all' && fontSettings.all === f.familyName;
+      return `
+      <div class="font-item-row" style="${isActiveAll ? 'border-color:var(--accent);background:var(--accent-soft);' : ''}">
+        <div class="font-item-info">
+          <span class="font-item-name" style="font-family:'${escHtml(f.familyName)}',Tahoma,sans-serif">${escHtml(f.name)}</span>
+          <span class="font-item-meta">${isActiveAll ? 'فعال روی کل سامانه ✓' : 'ذخیره‌شده در حافظه آفلاین'}</span>
+        </div>
+        <div class="font-item-actions">
+          <button type="button" class="tool-chip accent" data-font-apply="${escHtml(f.familyName)}">اعمال روی کل سامانه</button>
+          <button type="button" class="tool-chip btn-danger" data-font-delete="${escHtml(f.id)}">${I3D.trash} حذف</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  async function initSavedFonts() {
+    try {
+      const db = await openFontDB();
+      const tx = db.transaction(FONT_STORE, 'readonly');
+      const req = tx.objectStore(FONT_STORE).getAll();
+      req.onsuccess = async () => {
+        savedFonts = req.result || [];
+        rebuildDynamicFontStyles();
+        for (const f of savedFonts) {
+          try {
+            if (window.FontFace && f.dataUrl) {
+              const ff = new FontFace(f.familyName, `url(${f.dataUrl})`);
+              await ff.load();
+              document.fonts.add(ff);
+            }
+          } catch (e) {}
+        }
+        applyActiveFonts();
+      };
+    } catch (e) {
+      renderFontManagerUI();
+    }
+  }
+
+  async function uploadCustomFonts(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    let lastFamily = '';
+    try {
+      const db = await openFontDB();
+      for (const file of files) {
+        const buffer = await file.arrayBuffer();
+        const { mime } = getFontMimeAndFormat(file.name);
+        const b64 = arrayBufferToBase64(buffer);
+        const dataUrl = `data:${mime};base64,${b64}`;
+        const id = 'font_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const familyName = 'GilnaUserFont_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        const record = { id, name: file.name, familyName, dataUrl, mimeType: mime, addedAt: Date.now() };
+
+        /* ثبت فوری با FontFace API */
+        try {
+          if (window.FontFace) {
+            const ff = new FontFace(familyName, buffer.slice(0));
+            await ff.load();
+            document.fonts.add(ff);
+          }
+        } catch (e) {}
+
+        /* ذخیره دائمی در IndexedDB */
+        await new Promise((res, rej) => {
+          const tx = db.transaction(FONT_STORE, 'readwrite');
+          tx.objectStore(FONT_STORE).put(record);
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        });
+
+        savedFonts.push(record);
+        lastFamily = familyName;
+      }
+
+      rebuildDynamicFontStyles();
+      if (lastFamily) {
+        fontSettings.mode = 'all';
+        fontSettings.all = lastFamily;
+        fontSettings.body = lastFamily;
+        fontSettings.title = lastFamily;
+        fontSettings.brand = lastFamily;
+      }
+      applyActiveFonts();
+      toast('فونت با موفقیت اجرا و برای همیشه ذخیره شد');
+    } catch (err) {
+      toast('خطا در خواندن یا ذخیره فایل فونت');
+    }
+  }
+
+  async function deleteSavedFont(fontId) {
+    try {
+      const target = savedFonts.find(f => f.id === fontId);
+      const db = await openFontDB();
+      await new Promise((res, rej) => {
+        const tx = db.transaction(FONT_STORE, 'readwrite');
+        tx.objectStore(FONT_STORE).delete(fontId);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+      savedFonts = savedFonts.filter(f => f.id !== fontId);
+      if (target) {
+        if (fontSettings.all === target.familyName) fontSettings.all = '';
+        if (fontSettings.body === target.familyName) fontSettings.body = '';
+        if (fontSettings.title === target.familyName) fontSettings.title = '';
+        if (fontSettings.brand === target.familyName) fontSettings.brand = '';
+      }
+      rebuildDynamicFontStyles();
+      applyActiveFonts();
+      toast('فونت حذف شد');
+    } catch (e) {}
+  }
+
+  /* ==========================================================================
+     ۴. تم، تب‌ها و نوار پرش مراحل
+     ========================================================================== */
+  function applyTheme(th) {
+    document.documentElement.setAttribute('data-theme', th);
+    SafeStorage.set('gilna_theme', th);
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b.dataset.setTheme === th));
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = th === 'gold' ? '#0B0A08' : th === 'purple' ? '#0B0814' : '#070D19';
+  }
+  applyTheme(SafeStorage.get('gilna_theme', 'blue'));
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+    document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (tab === 'crm') renderCRM();
+    if (tab === 'schedule') renderSchedule();
+    if (tab === 'backup') renderFontManagerUI();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  const stageNames = [
+    '۱. معرفی', '۲. تحصیلی', '۳. حامی', '۴. شخصیت', '۵. آسیب‌شناسی',
+    '۶. چهار رکن', '۷. رقابت', '۸. هدیه', '۹. ست تایم', '۱۰. ثبت نهایی'
+  ];
+  const mStrip = getEl('mobileStageStrip');
+  const dList = getEl('desktopStageList');
+  stageNames.forEach((lbl, i) => {
+    const idx = i + 1;
+    if (mStrip) {
+      const b1 = document.createElement('button');
+      b1.type = 'button'; b1.className = 'stage-pill'; b1.textContent = lbl; b1.dataset.jumpStage = String(idx);
+      mStrip.appendChild(b1);
+    }
+    if (dList) {
+      const b2 = document.createElement('button');
+      b2.type = 'button'; b2.className = 'btn-secondary'; b2.style.justifyContent = 'flex-start';
+      b2.textContent = lbl; b2.dataset.jumpStage = String(idx);
+      dList.appendChild(b2);
+    }
+  });
+
+  /* ==========================================================================
+     ۵. انتخابگر ۲۴ ساعته و جایگذاری زنده متغیرها
+     ========================================================================== */
+  function updateTimeUI() {
+    const hh = String(schedHour).padStart(2, '0');
+    const mm = String(schedMin).padStart(2, '0');
+    if (getEl('valHour')) getEl('valHour').textContent = hh;
+    if (getEl('valMin')) getEl('valMin').textContent = mm;
+    const day = getEl('f_sched_day')?.value || 'شنبه';
+    if (getEl('timePreview')) getEl('timePreview').textContent = `زمان انتخابی: ${day} — ساعت ${hh}:${mm}`;
+    updateLiveVars();
+  }
+
+  function updateLiveVars() {
+    const c = (getEl('f_counselor')?.value || '').trim() || 'نام مشاور';
+    const n = (getEl('f_name')?.value || '').trim() || 'نام دانش‌آموز';
+    const g = (getEl('f_goal')?.value || '').trim() || 'هدف دانش‌آموز';
+    const m = (getEl('f_major')?.value || '').trim() || 'رشته';
+    const gr = (getEl('f_grade')?.value || '').trim() || '-';
+    const loc = (getEl('f_location')?.value || '').trim() || '-';
+    const sup = (getEl('f_supporter')?.value || '').trim() || 'حامی';
+    const bug = (getEl('f_bug')?.value || '').trim() || 'باگ اصلی';
+    const day = getEl('f_sched_day')?.value || 'شنبه';
+    const hh = String(schedHour).padStart(2, '0');
+    const mm = String(schedMin).padStart(2, '0');
+    const sess = `${day} ساعت ${hh}:${mm}`;
+    const comp = m === 'انسانی' ? '۳۵۰ هزار' : m === 'ریاضی' ? '۱۵۰ هزار' : '۵۰۰ هزار';
+
+    const map = { counselor: c, name: n, goal: g, major: m, supporter: sup, bug: bug, session: sess, competitors: comp };
+    document.querySelectorAll('[data-bind]').forEach(el => { el.textContent = map[el.dataset.bind] || ''; });
+
+    const summaryEl = getEl('liveCardSummary');
+    if (summaryEl) {
+      summaryEl.innerHTML =
+        `<b>${escHtml(n)}</b> (${escHtml(gr)} ${escHtml(m)})<br>` +
+        `<span class="meta-item">${I3D.pin} ${escHtml(loc)}</span><br>` +
+        `<span class="meta-item">${I3D.clock} ${escHtml(sess)}</span>`;
+    }
+  }
+
+  /* ==========================================================================
+     ۶. خروجی نهایی تلگرام/روبیکا، مودال‌ها و فرم ثبت
+     ========================================================================== */
+  function buildOutputText(l) {
+    const gradeMajor = [l.grade, l.major].filter(Boolean).join(' - ') || 'ثبت نشده';
+    const pText = l.personality ? (l.personality.includes('جنگل') ? '🌳 جنگل (برونگرا)' : '🌌 کویر (درونگرا)') : '-';
+    const classesExam = [l.tutor, l.exam].filter(Boolean).join(' | ') || '-';
+    const studyParts = [];
+    if (l.studyMethod) studyParts.push('مطالعه: ' + l.studyMethod);
+    if (l.testMethod) studyParts.push('تست‌زنی: ' + l.testMethod);
+    if (l.summaryMethod) studyParts.push('خلاصه‌نویسی: ' + l.summaryMethod);
+    if (l.reviewMethod) studyParts.push('مرور: ' + l.reviewMethod);
+    const studySummary = studyParts.length ? studyParts.join(' | ') : '-';
+
+    return `📋 فایل ثبت اطلاعات اولیه دانش‌آموز (سامانه گیلنا)
+━━━━━━━━━━━━━━━━━━━━
+
+👤 اطلاعات هویتی و تحصیلی
+▫️ نام و نام خانوادگی: ${l.name || '-'}
+▫️ شماره تماس دانش‌آموز: ${l.phone || '-'}
+📍 محل سکونت: ${l.location || '-'}
+▫️ پایه و رشته: ${gradeMajor}
+▫️ انگیزه انتخاب رشته: ${l.motivation || '-'}
+🎯 هدف (رشته و دانشگاه): ${l.goal || '-'}
+
+👨‍👩‍👧‍👦 اطلاعات حامی، خانواده و مدرسه
+▫️ حامی اصلی (پیگیر درس‌ها): ${l.supporter || '-'}
+📞 شماره تماس حامی: ${l.supporterPhone || '-'}
+👩 شغل و تحصیلات مادر: ${l.mother || '-'}
+👨 شغل و تحصیلات پدر: ${l.father || '-'}
+🏫 نوع مدرسه (دولتی / نمونه / تیزهوشان / غیردولتی): ${l.school || '-'}
+
+🧠 شخصیت‌شناسی و سبک زندگی
+▫️ انتخاب مسیر (🌳 جنگل = برونگرا | 🌌 کویر = درونگرا): ${pText}
+🎨 اوقات فراغت و کلاس‌های فوق‌برنامه: ${l.hobby || '-'}
+
+📚 امکانات، آنالیز مالی و آسیب‌شناسی مطالعه
+💻 ابزار مطالعه (گوشی / تبلت / لپ‌تاپ): ${l.device || '-'}
+🎓 مشاور / کلاس خصوصی / آزمون فعلی: ${classesExam}
+📖 منابع و کتاب‌های تستی فعلی: ${l.books || '-'}
+💳 سابقه همراهی خانواده در تهیه منابع: ${l.familySupport || '-'}
+📝 وضعیت مطالعه، تست‌زنی، خلاصه‌نویسی و مرور: ${studySummary}
+⚠️ باگ اصلی شناسایی‌شده: ${l.bug || '-'}
+
+🗓 هماهنگی جلسه مشاوره هدیه (ارزش ۳ میلیون)
+▫️ میزان آشنایی با مؤسسه: ${l.familiarity || '-'}
+🏠 ساعت حضور حامی در منزل: ${l.supporterHome || '-'}
+⏰ روز و ساعت فیکس‌شده جلسه: ${l.schedDay} ساعت ${l.schedTime}
+📲 پیام‌رسان ثبت‌شده (تلگرام / روبیکا): ${l.messenger || '-'}
+✅ تذکر کنسلی (۴ ساعت قبل) و ذخیره شماره: ${l.cancelWarn || 'انجام شد'}
+
+🧠 نظریه کارشناس: ${l.expertNote || '-'}
+📝 یادآوری: ${l.reminder || '-'}
+
+━━━━━━━━━━━━━━━━━━━━
+🖊 مشاور تماس اول: ${l.counselor || '-'}
+📅 تاریخ تماس: ${l.date || getTodayJalali()}`;
+  }
+
+  function openModal(id) { const el = getEl(id); if (el) el.classList.add('open'); }
+  function closeModal(id) { const el = getEl(id); if (el) el.classList.remove('open'); }
+
+  function openOutputModal(lead) {
+    if (getEl('outputText')) getEl('outputText').textContent = buildOutputText(lead);
+    openModal('outputModal');
+  }
+
+  function resetForm() {
+    const c = getEl('f_counselor')?.value || '';
+    if (getEl('leadForm')) getEl('leadForm').reset();
+    if (getEl('editId')) getEl('editId').value = '';
+    if (getEl('f_counselor')) getEl('f_counselor').value = c;
+    document.querySelectorAll('[data-chip-target] button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('[data-chip-target]').forEach(g => {
+      const target = getEl(g.dataset.chipTarget);
+      if (target) target.value = '';
+    });
+    if (getEl('f_cancel_warn')) getEl('f_cancel_warn').value = 'انجام شد';
+    const warnBtn = document.querySelector('[data-chip-target="f_cancel_warn"] button[data-val="انجام شد"]');
+    if (warnBtn) warnBtn.classList.add('active');
+    schedHour = 17; schedMin = 0;
+    updateTimeUI();
+    toast('فرم برای فایل جدید آماده شد');
+  }
+
+  function editLeadById(id) {
+    const l = leads.find(x => x.id === id);
+    if (!l) return;
+    if (getEl('editId')) getEl('editId').value = l.id;
+    const map = {
+      f_counselor: l.counselor, f_name: l.name, f_phone: l.phone, f_location: l.location,
+      f_motivation: l.motivation, f_goal: l.goal, f_supporter: l.supporter,
+      f_supporter_phone: l.supporterPhone, f_mother: l.mother, f_father: l.father,
+      f_hobby: l.hobby, f_tutor: l.tutor, f_exam: l.exam, f_books: l.books,
+      f_family_support: l.familySupport, f_study_method: l.studyMethod,
+      f_test_method: l.testMethod, f_summary_method: l.summaryMethod, f_review_method: l.reviewMethod,
+      f_bug: l.bug, f_familiarity: l.familiarity, f_supporter_home: l.supporterHome,
+      f_expert_note: l.expertNote, f_status: l.status, f_sched_day: l.schedDay
+    };
+    Object.entries(map).forEach(([k, v]) => { const el = getEl(k); if (el) el.value = v || ''; });
+    const cleanP = l.personality ? (l.personality.includes('جنگل') ? 'جنگل (برونگرا)' : 'کویر (درونگرا)') : '';
+    const chipMap = {
+      f_grade: l.grade, f_major: l.major, f_school: l.school,
+      f_personality: cleanP, f_device: l.device, f_messenger: l.messenger, f_cancel_warn: l.cancelWarn
+    };
+    Object.entries(chipMap).forEach(([k, v]) => {
+      const target = getEl(k); if (target) target.value = v || '';
+      const grp = document.querySelector(`[data-chip-target="${k}"]`);
+      if (grp) grp.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.val === v));
+    });
+    const parts = (l.schedTime || '17:00').split(':').map(Number);
+    schedHour = isNaN(parts[0]) ? 17 : parts[0];
+    schedMin = isNaN(parts[1]) ? 0 : parts[1];
+    updateTimeUI();
+    switchTab('script');
+    toast('فایل برای ویرایش بارگذاری شد');
+  }
+
+  /* ==========================================================================
+     ۷. رندر داشبورد CRM (با باکس یادآوری روی کارت + تماس مستقیم دانش‌آموز و حامی)
+     ========================================================================== */
+  function renderCRM() {
+    const kpiGrid = getEl('kpiGrid');
+    const grid = getEl('leadsGrid');
+    const tableWrap = getEl('crmTableWrap');
+    const tableBody = getEl('crmTableBody');
+    if (!kpiGrid || !grid || !tableWrap || !tableBody) return;
+
+    const total = leads.length;
+    const fixed = leads.filter(l => l.status === 'جلسه فیکس شد').length;
+    const reg = leads.filter(l => l.status === 'ثبت‌نام قطعی').length;
+    const rate = total ? Math.round((reg / total) * 100) : 0;
+
+    kpiGrid.innerHTML = `
+      <div class="kpi-card"><div class="kpi-num">${total}</div><div class="kpi-lbl">کل فایل‌ها</div></div>
+      <div class="kpi-card"><div class="kpi-num">${fixed}</div><div class="kpi-lbl">جلسه فیکس‌شده</div></div>
+      <div class="kpi-card"><div class="kpi-num">${reg}</div><div class="kpi-lbl">ثبت‌نام قطعی</div></div>
+      <div class="kpi-card"><div class="kpi-num">${rate}%</div><div class="kpi-lbl">نرخ تبدیل</div></div>`;
+
+    const q = (getEl('searchInput')?.value || '').trim().toLowerCase();
+    const st = getEl('filterStatus')?.value || '';
+    const mj = getEl('filterMajor')?.value || '';
+
+    const list = leads.filter(l => {
+      const hay = `${l.name} ${l.phone} ${l.supporterPhone} ${l.location} ${l.bug} ${l.reminder || ''}`.toLowerCase();
+      return (!q || hay.includes(q)) && (!st || l.status === st) && (!mj || l.major === mj);
+    });
+
+    if (crmViewMode === 'cards') {
+      grid.style.display = 'grid';
+      tableWrap.style.display = 'none';
+      if (!list.length) {
+        grid.innerHTML = '<div class="card" style="text-align:center;color:var(--muted)">موردی یافت نشد.</div>';
+        return;
+      }
+      grid.innerHTML = list.map(l => {
+        const statusOpts = STATUSES.map(s => `<option value="${escHtml(s)}"${l.status === s ? ' selected' : ''}>${escHtml(s)}</option>`).join('');
+        return `
+        <div class="lead-card">
+          <div class="lead-top">
+            <div>
+              <div class="lead-name">${escHtml(l.name)}</div>
+              <div class="lead-meta" style="margin-top:3px">
+                <span class="meta-item">${I3D.grad} ${escHtml(l.grade || '-')} ${escHtml(l.major || '')}</span>
+                <span class="meta-item">${I3D.pin} ${escHtml(l.location || '-')}</span>
+              </div>
+            </div>
+            <span class="status-pill">${escHtml(l.status)}</span>
+          </div>
+          <div class="lead-meta">
+            <span class="meta-item">${I3D.clock} ${escHtml(l.schedDay)} ${escHtml(l.schedTime)}</span>
+            <span class="meta-item">${I3D.phone} ${escHtml(l.phone || '-')}</span>
+          </div>
+          ${l.bug ? `<div class="lead-bug">${I3D.warn} <span>${escHtml(l.bug)}</span></div>` : ''}
+
+          <div class="reminder-box">
+            <div class="reminder-head">
+              <span class="reminder-title">${I3D.note} یادآوری</span>
+              <span class="reminder-saved" data-rem-saved="${escHtml(l.id)}">ذخیره شد ✓</span>
+            </div>
+            <textarea class="reminder-input" data-reminder-id="${escHtml(l.id)}" placeholder="یادداشت پیگیری یا یادآوری مخصوص این دانش‌آموز...">${escHtml(l.reminder || '')}</textarea>
+          </div>
+
+          <select class="quick-status-sel" data-quick-status="${escHtml(l.id)}">${statusOpts}</select>
+
+          <div class="lead-calls-row">
+            ${renderCallLink(l.phone, 'تماس با دانش‌آموز', 'student-call')}
+            ${renderCallLink(l.supporterPhone, 'تماس با حامی', 'supporter-call')}
+          </div>
+          <div class="lead-actions">
+            <button type="button" data-action="output" data-id="${escHtml(l.id)}">${I3D.file} خروجی</button>
+            <button type="button" data-action="edit" data-id="${escHtml(l.id)}">${I3D.pen} ویرایش</button>
+            <button type="button" class="btn-danger" data-action="delete" data-id="${escHtml(l.id)}" title="حذف">${I3D.trash}</button>
+          </div>
+        </div>`;
+      }).join('');
+    } else {
+      grid.style.display = 'none';
+      tableWrap.style.display = 'block';
+      if (!list.length) {
+        tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted)">موردی یافت نشد.</td></tr>';
+        return;
+      }
+      tableBody.innerHTML = list.map(l => {
+        const remText = (l.reminder || '').trim() || '+ افزودن یادآوری';
+        return `
+        <tr>
+          <td><b>${escHtml(l.name)}</b><div style="font-size:12px;color:var(--muted)">${escHtml(l.location || '')}</div></td>
+          <td>${escHtml(l.grade || '-')} ${escHtml(l.major || '')}</td>
+          <td><span class="status-pill">${escHtml(l.schedDay)} - ${escHtml(l.schedTime)}</span></td>
+          <td><button type="button" class="reminder-preview-btn" data-open-rem="${escHtml(l.id)}">${escHtml(remText)}</button></td>
+          <td>${escHtml(l.status)}</td>
+          <td>
+            <div class="table-actions">
+              ${renderCallLink(l.phone, 'دانش‌آموز', 'student-call')}
+              ${renderCallLink(l.supporterPhone, 'حامی', 'supporter-call')}
+            </div>
+          </td>
+          <td>
+            <div class="table-actions">
+              <button type="button" class="tool-chip" data-action="output" data-id="${escHtml(l.id)}">${I3D.file}</button>
+              <button type="button" class="tool-chip" data-action="edit" data-id="${escHtml(l.id)}">${I3D.pen}</button>
+              <button type="button" class="tool-chip btn-danger" data-action="delete" data-id="${escHtml(l.id)}">${I3D.trash}</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+  }
+
+  /* ==========================================================================
+     ۸. رندر تب برنامه روزانه
+     ========================================================================== */
+  function renderSchedule() {
+    const tb = getEl('schedTableBody');
+    const sc = getEl('schedCards');
+    if (!tb || !sc) return;
+
+    const list = leads
+      .filter(l => l.schedDay && l.schedTime && (activeSchedDay === 'همه' || l.schedDay === activeSchedDay))
+      .sort((a, b) => (a.schedTime || '').localeCompare(b.schedTime || ''));
+
+    if (!list.length) {
+      tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted)">جلسه‌ای برای این روز ثبت نشده است.</td></tr>';
+      sc.innerHTML = '<div style="text-align:center;color:var(--muted);padding:16px">جلسه‌ای برای این روز ثبت نشده است.</div>';
+      return;
+    }
+
+    tb.innerHTML = list.map(l => `
+      <tr>
+        <td><b>${escHtml(l.name)}</b></td>
+        <td><span class="status-pill">${escHtml(l.schedDay)} - ${escHtml(l.schedTime)}</span></td>
+        <td>${escHtml(l.grade || '-')} ${escHtml(l.major || '')}</td>
+        <td dir="ltr" style="text-align:right">${escHtml(l.phone || '-')}</td>
+        <td>
+          <div class="table-actions">
+            ${renderCallLink(l.phone, 'تماس با دانش‌آموز', 'student-call')}
+            ${renderCallLink(l.supporterPhone, 'تماس با حامی', 'supporter-call')}
+          </div>
+        </td>
+        <td><button type="button" class="tool-chip" data-action="output" data-id="${escHtml(l.id)}">${I3D.file} خروجی</button></td>
+      </tr>`).join('');
+
+    sc.innerHTML = list.map(l => `
+      <div class="lead-card" style="background:var(--surface2)">
+        <div class="lead-top"><b>${escHtml(l.name)}</b><span class="status-pill">${escHtml(l.schedDay)} ${escHtml(l.schedTime)}</span></div>
+        <div class="lead-meta">
+          <span class="meta-item">${I3D.grad} ${escHtml(l.grade || '-')} ${escHtml(l.major || '')}</span>
+          <span class="meta-item">${I3D.phone} ${escHtml(l.phone || '-')}</span>
+        </div>
+        <div class="lead-calls-row">
+          ${renderCallLink(l.phone, 'تماس با دانش‌آموز', 'student-call')}
+          ${renderCallLink(l.supporterPhone, 'تماس با حامی', 'supporter-call')}
+        </div>
+        <div class="lead-actions">
+          <button type="button" data-action="output" data-id="${escHtml(l.id)}">${I3D.file} مشاهده فایل</button>
+        </div>
+      </div>`).join('');
+  }
+
+  /* ==========================================================================
+     ۹. Event Delegation متمرکز و ایمن برای ۱۰۰٪ دکمه‌ها
+     ========================================================================== */
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-no-phone]')) {
+      e.preventDefault();
+      toast('شماره تماس ثبت نشده است');
+      return;
+    }
+
+    const themeBtn = e.target.closest('[data-set-theme]');
+    if (themeBtn) { applyTheme(themeBtn.dataset.setTheme); return; }
+
+    const tabBtn = e.target.closest('[data-tab]');
+    if (tabBtn) { switchTab(tabBtn.dataset.tab); return; }
+
+    const jumpBtn = e.target.closest('[data-jump-stage]');
+    if (jumpBtn) {
+      const target = getEl('stage-' + jumpBtn.dataset.jumpStage);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+
+    const chipBtn = e.target.closest('[data-chip-target] button');
+    if (chipBtn) {
+      const grp = chipBtn.closest('[data-chip-target]');
+      const targetInput = getEl(grp.dataset.chipTarget);
+      grp.querySelectorAll('button').forEach(x => x.classList.remove('active'));
+      chipBtn.classList.add('active');
+      if (targetInput) targetInput.value = chipBtn.dataset.val || '';
+      updateLiveVars();
+      return;
+    }
+
+    const stepBtn = e.target.closest('.step-btn');
+    if (stepBtn) {
+      const dir = parseInt(stepBtn.dataset.dir, 10) || 0;
+      if (stepBtn.dataset.step === 'h') schedHour = (schedHour + dir + 24) % 24;
+      else schedMin = (schedMin + dir + 60) % 60;
+      updateTimeUI();
+      return;
+    }
+
+    const viewBtn = e.target.closest('[data-crm-view]');
+    if (viewBtn) {
+      crmViewMode = viewBtn.dataset.crmView;
+      document.querySelectorAll('[data-crm-view]').forEach(b => b.classList.toggle('accent', b.dataset.crmView === crmViewMode));
+      renderCRM();
+      return;
+    }
+
+    const dayBtn = e.target.closest('#schedDayFilter button[data-day]');
+    if (dayBtn) {
+      document.querySelectorAll('#schedDayFilter button').forEach(x => x.classList.remove('active'));
+      dayBtn.classList.add('active');
+      activeSchedDay = dayBtn.dataset.day;
+      renderSchedule();
+      return;
+    }
+
+    const fontModeBtn = e.target.closest('[data-font-mode]');
+    if (fontModeBtn) {
+      fontSettings.mode = fontModeBtn.dataset.fontMode;
+      applyActiveFonts();
+      return;
+    }
+
+    const fontApplyBtn = e.target.closest('[data-font-apply]');
+    if (fontApplyBtn) {
+      const fam = fontApplyBtn.dataset.fontApply;
+      fontSettings.mode = 'all';
+      fontSettings.all = fam;
+      fontSettings.body = fam;
+      fontSettings.title = fam;
+      fontSettings.brand = fam;
+      applyActiveFonts();
+      toast('فونت روی کل سامانه اعمال شد');
+      return;
+    }
+
+    const fontDelBtn = e.target.closest('[data-font-delete]');
+    if (fontDelBtn) {
+      deleteSavedFont(fontDelBtn.dataset.fontDelete);
+      return;
+    }
+
+    const remOpenBtn = e.target.closest('[data-open-rem]');
+    if (remOpenBtn) {
+      const id = remOpenBtn.dataset.openRem;
+      const l = leads.find(x => x.id === id);
+      if (l) {
+        editingRemLeadId = id;
+        if (getEl('remModalName')) getEl('remModalName').textContent = l.name;
+        if (getEl('remModalInput')) getEl('remModalInput').value = l.reminder || '';
+        openModal('reminderModal');
+      }
+      return;
+    }
+
+    const closeBtn = e.target.closest('[data-close-modal]');
+    if (closeBtn) { closeModal(closeBtn.dataset.closeModal); return; }
+
+    if (e.target.classList.contains('modal-backdrop')) {
+      e.target.classList.remove('open');
+      return;
+    }
+
+    const actBtn = e.target.closest('[data-action]');
+    if (actBtn) {
+      const act = actBtn.dataset.action;
+      const id = actBtn.dataset.id;
+      if (act === 'output') {
+        const l = leads.find(x => x.id === id);
+        if (l) openOutputModal(l);
+      } else if (act === 'edit') {
+        editLeadById(id);
+      } else if (act === 'delete') {
+        const l = leads.find(x => x.id === id);
+        pendingDelete = id;
+        if (getEl('confirmMsg')) getEl('confirmMsg').textContent = `آیا از حذف فایل «${l ? l.name : ''}» مطمئن هستید؟`;
+        openModal('confirmModal');
+      }
+    }
+  });
+
+  /* ذخیره خودکار باکس یادآوری روی کارت + تغییر سریع وضعیت قیف */
+  document.addEventListener('input', function (e) {
+    const remInput = e.target.closest('[data-reminder-id]');
+    if (remInput) {
+      const id = remInput.dataset.reminderId;
+      const l = leads.find(x => x.id === id);
+      if (l) {
+        l.reminder = remInput.value;
+        saveLeads();
+        const badge = document.querySelector(`[data-rem-saved="${id}"]`);
+        if (badge) {
+          badge.classList.add('show');
+          clearTimeout(badge._tm);
+          badge._tm = setTimeout(() => badge.classList.remove('show'), 1500);
+        }
+      }
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    const quickSel = e.target.closest('[data-quick-status]');
+    if (quickSel) {
+      const id = quickSel.dataset.quickStatus;
+      const l = leads.find(x => x.id === id);
+      if (l) {
+        l.status = quickSel.value;
+        saveLeads();
+        renderCRM();
+        toast(`وضعیت «${l.name}» به «${l.status}» تغییر یافت`);
+      }
+    }
+  });
+
+  /* دکمه‌های اختصاصی */
+  getEl('btnToggleScript')?.addEventListener('click', () => {
+    document.body.classList.toggle('hide-scripts');
+    toast(document.body.classList.contains('hide-scripts') ? 'متن اسکریپت مخفی شد' : 'متن اسکریپت نمایش داده شد');
+  });
+  getEl('btnOpenFonts')?.addEventListener('click', () => switchTab('backup'));
+  getEl('btnResetForm')?.addEventListener('click', resetForm);
+  getEl('btnOpenObj')?.addEventListener('click', () => openModal('objModal'));
+  getEl('f_sched_day')?.addEventListener('change', updateTimeUI);
+
+  ['f_counselor', 'f_name', 'f_goal', 'f_supporter', 'f_bug', 'f_location'].forEach(id => {
+    const el = getEl(id);
+    if (!el) return;
+    el.addEventListener('input', () => {
+      if (id === 'f_counselor') SafeStorage.set('gilna_counselor_v10', el.value.trim());
+      updateLiveVars();
+    });
+  });
+
+  ['searchInput', 'filterStatus', 'filterMajor'].forEach(id => {
+    const el = getEl(id);
+    if (el) { el.addEventListener('input', renderCRM); el.addEventListener('change', renderCRM); }
+  });
+
+  /* رویدادهای مدیر فونت */
+  getEl('fontFileInput')?.addEventListener('change', (e) => {
+    uploadCustomFonts(e.target.files);
+    e.target.value = '';
+  });
+  getEl('selFontAll')?.addEventListener('change', (e) => {
+    fontSettings.all = e.target.value;
+    applyActiveFonts();
+    toast('فونت کل سامانه به‌روزرسانی شد');
+  });
+  getEl('selFontBody')?.addEventListener('change', (e) => { fontSettings.body = e.target.value; applyActiveFonts(); });
+  getEl('selFontTitle')?.addEventListener('change', (e) => { fontSettings.title = e.target.value; applyActiveFonts(); });
+  getEl('selFontBrand')?.addEventListener('change', (e) => { fontSettings.brand = e.target.value; applyActiveFonts(); });
+  getEl('btnResetDefaultFont')?.addEventListener('click', () => {
+    fontSettings = { mode: 'all', all: '', body: '', title: '', brand: '' };
+    applyActiveFonts();
+    toast('فونت به حالت پیش‌فرض بازگشت');
+  });
+
+  /* ذخیره یادآوری از مودال جدول */
+  getEl('btnSaveRemModal')?.addEventListener('click', () => {
+    if (editingRemLeadId) {
+      const l = leads.find(x => x.id === editingRemLeadId);
+      if (l) {
+        l.reminder = getEl('remModalInput')?.value || '';
+        saveLeads();
+        renderCRM();
+        toast('یادآوری ذخیره شد');
+      }
+    }
+    closeModal('reminderModal');
+  });
+
+  /* ثبت فرم اصلی */
+  getEl('leadForm')?.addEventListener('submit', function (e) {
+    e.preventDefault();
+    const name = (getEl('f_name')?.value || '').trim();
+    const phone = (getEl('f_phone')?.value || '').trim();
+    if (!name) { toast('نام دانش‌آموز را وارد کنید'); getEl('f_name')?.focus(); return; }
+    const id = (getEl('editId')?.value || '') || ('id-' + Date.now());
+    const existing = leads.find(x => x.id === id);
+    const lead = {
+      id, name, phone,
+      location: (getEl('f_location')?.value || '').trim(),
+      grade: getEl('f_grade')?.value || '',
+      major: getEl('f_major')?.value || '',
+      motivation: (getEl('f_motivation')?.value || '').trim(),
+      goal: (getEl('f_goal')?.value || '').trim(),
+      supporter: (getEl('f_supporter')?.value || '').trim(),
+      supporterPhone: (getEl('f_supporter_phone')?.value || '').trim(),
+      mother: (getEl('f_mother')?.value || '').trim(),
+      father: (getEl('f_father')?.value || '').trim(),
+      school: getEl('f_school')?.value || '',
+      personality: getEl('f_personality')?.value || '',
+      hobby: (getEl('f_hobby')?.value || '').trim(),
+      device: getEl('f_device')?.value || '',
+      tutor: (getEl('f_tutor')?.value || '').trim(),
+      exam: (getEl('f_exam')?.value || '').trim(),
+      books: (getEl('f_books')?.value || '').trim(),
+      familySupport: (getEl('f_family_support')?.value || '').trim(),
+      studyMethod: (getEl('f_study_method')?.value || '').trim(),
+      testMethod: (getEl('f_test_method')?.value || '').trim(),
+      summaryMethod: (getEl('f_summary_method')?.value || '').trim(),
+      reviewMethod: (getEl('f_review_method')?.value || '').trim(),
+      bug: (getEl('f_bug')?.value || '').trim(),
+      familiarity: (getEl('f_familiarity')?.value || '').trim(),
+      supporterHome: (getEl('f_supporter_home')?.value || '').trim(),
+      schedDay: getEl('f_sched_day')?.value || 'شنبه',
+      schedTime: `${String(schedHour).padStart(2, '0')}:${String(schedMin).padStart(2, '0')}`,
+      messenger: getEl('f_messenger')?.value || '',
+      cancelWarn: getEl('f_cancel_warn')?.value || 'انجام شد',
+      expertNote: (getEl('f_expert_note')?.value || '').trim(),
+      reminder: existing ? (existing.reminder || '') : '',
+      counselor: (getEl('f_counselor')?.value || '').trim(),
+      status: getEl('f_status')?.value || 'جلسه فیکس شد',
+      date: existing ? existing.date : getTodayJalali()
+    };
+    const idx = leads.findIndex(x => x.id === id);
+    if (idx >= 0) leads[idx] = lead; else leads.unshift(lead);
+    saveLeads();
+    if (getEl('editId')) getEl('editId').value = '';
+    openOutputModal(lead);
+    toast('فایل با موفقیت در سامانه ثبت شد');
+  });
+
+  /* تأیید حذف */
+  getEl('btnConfirmYes')?.addEventListener('click', () => {
+    if (pendingDelete) {
+      leads = leads.filter(x => x.id !== pendingDelete);
+      saveLeads();
+      pendingDelete = null;
+      renderCRM();
+      renderSchedule();
+      toast('فایل دانش‌آموز حذف شد');
+    }
+    closeModal('confirmModal');
+  });
+
+  /* کپی، اشتراک‌گذاری و چاپ خروجی */
+  getEl('btnCopyOut')?.addEventListener('click', () => {
+    const txt = getEl('outputText')?.textContent || '';
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.top = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove();
+      toast('متن خروجی کپی شد');
+    } catch (e) { toast('خطا در کپی کردن متن'); }
+  });
+
+  getEl('btnShareOut')?.addEventListener('click', () => {
+    const txt = getEl('outputText')?.textContent || '';
+    if (navigator.share) navigator.share({ title: 'فایل دانش‌آموز گیلنا', text: txt }).catch(() => {});
+    else toast('اشتراک‌گذاری مستقیم پشتیبانی نمی‌شود؛ از دکمه کپی استفاده کنید');
+  });
+
+  getEl('btnPrintOut')?.addEventListener('click', () => window.print());
+
+  /* بکاپ اکسل فارسی (CSV) و JSON */
+  getEl('btnExportCSV')?.addEventListener('click', () => {
+    const headers = ['نام','شماره','محل سکونت','پایه','رشته','هدف','حامی','شماره حامی','مدرسه','شخصیت','مشاور و کلاس','آزمون','منابع','روش مطالعه','تست‌زنی','خلاصه‌نویسی','مرور','باگ اصلی','روز جلسه','ساعت جلسه','نظریه کارشناس','یادآوری','وضعیت','مشاور تماس اول','تاریخ'];
+    const rows = [
+      headers.join(','),
+      ...leads.map(l => [
+        l.name, l.phone, l.location, l.grade, l.major, l.goal, l.supporter, l.supporterPhone,
+        l.school, l.personality, l.tutor, l.exam, l.books, l.studyMethod, l.testMethod,
+        l.summaryMethod, l.reviewMethod, l.bug, l.schedDay, l.schedTime, l.expertNote,
+        l.reminder, l.status, l.counselor, l.date
+      ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','))
+    ];
+    const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'gilna_crm.csv'; a.click();
+    toast('فایل اکسل فارسی دانلود شد');
+  });
+
+  getEl('btnExportJSON')?.addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(leads, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'gilna_backup.json'; a.click();
+    toast('بکاپ کامل دانلود شد');
+  });
+
+  getEl('importJsonInput')?.addEventListener('change', (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const data = JSON.parse(r.result);
+        const arr = Array.isArray(data) ? data : (data && Array.isArray(data.leads) ? data.leads : null);
+        if (arr) {
+          leads = arr;
+          saveLeads();
+          renderCRM();
+          renderSchedule();
+          toast('بکاپ با موفقیت بازیابی شد');
+        }
+      } catch (err) { toast('فایل بکاپ نامعتبر است'); }
+    };
+    r.readAsText(f);
+  });
+
+  /* راه‌اندازی اولیه */
+  updateTimeUI();
+  initSavedFonts();
+});
+</script>
+</body>
+</html>
