@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl" data-theme="blue">
 <head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const supabaseUrl = 'https://lkluqdexbqyuxquqmuox.supabase.co';
+  const supabaseKey = 'sb_publishable_MxLED4tjYEg6Nj3kEgpz2Q_TV5f6uKX';
+  const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+</script>
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#070D19">
@@ -3000,3 +3008,28 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 </body>
 </html>
+<form id="login-form">
+  <input type="email" id="email" placeholder="ایمیل" required>
+  <input type="password" id="password" placeholder="رمز عبور" required>
+  <button type="submit">ورود</button>
+</form>
+
+<script>
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password,
+  });
+
+  if (error) {
+    alert('خطا در ورود: ' + error.message);
+  } else {
+    alert('با موفقیت وارد شدید!');
+    // اینجا می‌تونی کاربر رو به صفحه اصلی هدایت کنی
+  }
+});
+</script>
