@@ -2905,7 +2905,7 @@ document.addEventListener('DOMContentLoaded', function () {
     try {
       const { error } = await supabaseClient.from('leads')
         .upsert({ id: String(lead.id), data: lead, updated_at: new Date().toISOString() });
-      if (error) { console.error('Supabase save error:', error); toast('⚠ ذخیره روی سرور انجام نشد؛ دوباره وارد شوید'); }
+      if (error) { console.error('Supabase save error:', error); toast('⚠ ذخیره روی سرور انجام نشد: ' + error.message); }
       else { console.log('Synced to Supabase:', lead.id); logActivity('ذخیره', 'پرونده دانش‌آموز', lead.name || lead.id); }
     } catch (err) { console.error('Supabase network error:', err); }
   }
