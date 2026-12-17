@@ -927,6 +927,168 @@ form,.card,.qa-block,.field,.time-box,.time-grid-ltr,.stepper{
   .app-header,.bottom-nav,.fab-obj,.desktop-sidebar,.no-print{display:none!important}
   body{background:#fff;color:#000}
 }
+
+/* ==========================================================================
+   ۱۰. استایل‌های اختصاصی پنل مدیریت ادمین، جداول سه‌بعدی نئونی و اسکریپت مشاوره
+   ========================================================================== */
+.admin-role-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  background:linear-gradient(135deg, rgba(56,189,248,0.16) 0%, rgba(168,85,247,0.16) 50%, rgba(16,185,129,0.14) 100%);
+  backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);
+  border:1.5px solid var(--accent-line);
+  border-radius:18px;padding:14px 16px;margin-bottom:16px;
+  box-shadow:0 12px 32px rgba(0,0,0,0.45), 0 0 28px var(--accent-soft), inset 0 1px 0 rgba(255,255,255,0.22);
+}
+.admin-badge-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;
+  background:linear-gradient(135deg, var(--accent2), var(--accent));
+  color:#050814;box-shadow:0 0 16px var(--accent-soft);
+}
+
+/* کارت‌های آماری سه‌بعدی نئونی */
+.neon-kpi-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px;
+  perspective:900px;
+}
+.neon-kpi-card{
+  position:relative;overflow:hidden;
+  background:linear-gradient(155deg, rgba(255,255,255,0.09) 0%, var(--surface) 60%, rgba(5,10,24,0.85) 100%);
+  backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);
+  border:1.5px solid var(--accent-line);
+  border-radius:18px;padding:15px 13px;text-align:center;
+  transform-style:preserve-3d;
+  box-shadow:
+    0 16px 34px rgba(0,0,0,0.5),
+    0 0 24px var(--accent-soft),
+    inset 0 1px 1px rgba(255,255,255,0.28);
+  transition:transform .24s cubic-bezier(.22,1,.36,1), box-shadow .24s ease;
+}
+.neon-kpi-card:hover{
+  transform:translateY(-4px) rotateX(4deg);
+  box-shadow:0 22px 42px rgba(0,0,0,0.6), 0 0 34px var(--accent-soft), inset 0 1px 1px rgba(255,255,255,0.38);
+}
+.neon-kpi-card::before{
+  content:'';position:absolute;top:0;left:15%;right:15%;height:2px;
+  background:linear-gradient(90deg, transparent, var(--accent), transparent);
+  box-shadow:0 0 12px var(--accent);
+}
+.neon-kpi-num{
+  font-family:var(--font-brand);font-size:26px;font-weight:800;color:var(--accent);
+  text-shadow:0 0 18px var(--accent-soft);line-height:1.25;margin-top:4px;
+}
+.neon-kpi-lbl{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
+
+/* جدول سه‌بعدی نئونی */
+.neon-3d-section{
+  position:relative;
+  background:linear-gradient(160deg, rgba(255,255,255,0.07) 0%, var(--surface) 45%, rgba(4,9,20,0.88) 100%);
+  backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
+  border:1.5px solid var(--accent-line);
+  border-radius:20px;padding:16px;margin-bottom:20px;
+  box-shadow:
+    0 20px 48px rgba(0,0,0,0.56),
+    0 0 32px var(--accent-soft),
+    inset 0 1px 1px rgba(255,255,255,0.24);
+}
+.neon-3d-table-wrap{
+  overflow-x:auto;-webkit-overflow-scrolling:touch;
+  border-radius:15px;
+  border:1.5px solid var(--accent-line);
+  box-shadow:0 10px 28px rgba(0,0,0,0.45), inset 0 0 18px rgba(0,0,0,0.35);
+  background:rgba(5,10,22,0.65);
+}
+.neon-3d-table{
+  width:100%;border-collapse:separate;border-spacing:0;min-width:780px;
+}
+.neon-3d-table thead th{
+  background:linear-gradient(180deg, var(--accent-soft) 0%, rgba(15,23,42,0.92) 100%);
+  color:var(--accent);font-family:var(--font-title);font-size:13.5px;font-weight:800;
+  padding:13px 14px;text-align:right;
+  border-bottom:2px solid var(--accent-line);
+  text-shadow:0 0 12px var(--accent-soft);
+  white-space:nowrap;
+}
+.neon-3d-table tbody tr{
+  background:rgba(255,255,255,0.015);
+  transition:transform .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.neon-3d-table tbody tr:nth-child(even){
+  background:rgba(255,255,255,0.035);
+}
+.neon-3d-table tbody tr:hover{
+  background:var(--accent-soft);
+  box-shadow:inset 0 0 18px var(--accent-soft);
+}
+.neon-3d-table td{
+  padding:12px 14px;border-bottom:1px solid rgba(255,255,255,0.08);
+  font-size:13.5px;vertical-align:middle;
+}
+.neon-3d-table tbody tr:last-child td{border-bottom:none}
+
+.neon-rank-badge{
+  width:30px;height:30px;border-radius:10px;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:13px;
+  background:linear-gradient(135deg, var(--accent2), var(--accent));
+  color:#050814;box-shadow:0 4px 12px var(--accent-soft);
+}
+.neon-num-pill{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:38px;padding:4px 11px;border-radius:10px;
+  font-weight:800;font-size:14px;
+  background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.45);
+  color:#7DD3FC;box-shadow:0 0 12px rgba(56,189,248,0.2);
+}
+.neon-num-pill.green{
+  background:rgba(52,211,153,0.15);border-color:rgba(52,211,153,0.5);
+  color:#6EE7B7;box-shadow:0 0 12px rgba(52,211,153,0.22);
+}
+.neon-num-pill.gold{
+  background:rgba(251,191,36,0.15);border-color:rgba(251,191,36,0.5);
+  color:#FDE047;box-shadow:0 0 12px rgba(251,191,36,0.22);
+}
+.neon-num-pill.purple{
+  background:rgba(232,121,249,0.15);border-color:rgba(232,121,249,0.5);
+  color:#F0ABFC;box-shadow:0 0 12px rgba(232,121,249,0.22);
+}
+
+/* نوار پیشرفت سه‌بعدی نئونی */
+.neon-bar-track{
+  width:100%;min-width:95px;height:10px;border-radius:999px;
+  background:rgba(5,10,24,0.85);border:1px solid rgba(255,255,255,0.14);
+  overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,0.65);margin-top:5px;
+}
+.neon-bar-fill{
+  height:100%;border-radius:999px;
+  background:linear-gradient(90deg, var(--accent2), var(--accent), #34D399);
+  box-shadow:0 0 12px var(--accent);
+  transition:width .45s cubic-bezier(.22,1,.36,1);
+}
+
+/* کارت پروفایل اختصاصی مشاور در پنل مدیریت */
+.counselor-profile-hero{
+  background:linear-gradient(145deg, rgba(255,255,255,0.11) 0%, var(--surface2) 55%, rgba(6,12,28,0.9) 100%);
+  border:1.5px solid var(--accent);
+  border-radius:20px;padding:16px;margin-bottom:16px;
+  box-shadow:0 18px 42px rgba(0,0,0,0.55), 0 0 30px var(--accent-soft), inset 0 1px 1px rgba(255,255,255,0.28);
+}
+
+/* نوار ناوبری ۶ تبه اندروید و دسکتاپ */
+.bottom-nav{
+  grid-template-columns:repeat(6,1fr)!important;
+  padding:5px 3px calc(5px + env(safe-area-inset-bottom))!important;
+}
+.bottom-nav button{
+  font-size:10px!important;padding:4px 2px!important;min-height:54px!important;
+}
+.bottom-nav .ico3d-nav{width:22px!important;height:22px!important}
+
+@media(min-width:960px){
+  .neon-kpi-grid{grid-template-columns:repeat(4,1fr)}
+  .desktop-nav button{padding:7px 11px;font-size:13px}
+}
+
 </style>
 </head>
 <body>
@@ -979,8 +1141,8 @@ form,.card,.qa-block,.field,.time-box,.time-grid-ltr,.stepper{
     </div>
 
     <div class="aurora-head">
-      <h1 class="aurora-title">ورود به پنل مشاوره</h1>
-      <p class="aurora-sub">احراز هویت امن متصل به سرور</p>
+      <h1 class="aurora-title">ورود به سامانه یکپارچه گیلنا</h1>
+      <p class="aurora-sub">پنل مدیریت کل (Admin) • مشاور تخصصی • کارشناس فروش</p>
     </div>
 
     <div class="aurora-field">
@@ -1300,12 +1462,14 @@ form,.card,.qa-block,.field,.time-box,.time-grid-ltr,.stepper{
       <div class="brand-logo-frame"><img src="data:image/png;base64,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" alt="آرم گیلنا" class="brand-logo-img"></div>
       <div>
         <div class="brand-title">سامانه CRM گیلنا</div>
-        <div class="brand-sub">اسکریپت زنده + داشبورد آفلاین</div>
+        <div class="brand-sub">پنل مدیریت کل • کارشناس فروش • مشاور تخصصی</div>
       </div>
     </div>
 
     <nav class="desktop-nav">
-      <button type="button" class="active" data-tab="script"><svg class="ico3d ico3d-nav"><use href="#i-mic"/></svg>اسکریپت و ثبت فایل</button>
+      <button type="button" class="active" data-tab="admin"><svg class="ico3d ico3d-nav"><use href="#i-shield"/></svg>پنل مدیریت</button>
+      <button type="button" data-tab="script"><svg class="ico3d ico3d-nav"><use href="#i-mic"/></svg>اسکریپت فروش</button>
+      <button type="button" data-tab="counselor_script"><svg class="ico3d ico3d-nav"><use href="#i-grad"/></svg>اسکریپت مشاوره</button>
       <button type="button" data-tab="crm"><svg class="ico3d ico3d-nav"><use href="#i-dash"/></svg>داشبورد CRM</button>
       <button type="button" data-tab="schedule"><svg class="ico3d ico3d-nav"><use href="#i-cal"/></svg>برنامه روزانه</button>
       <button type="button" data-tab="backup"><svg class="ico3d ico3d-nav"><use href="#i-gear"/></svg>فونت و بکاپ</button>
@@ -1325,9 +1489,154 @@ form,.card,.qa-block,.field,.time-box,.time-grid-ltr,.stepper{
 <main class="container">
 
   <!-- ======================================================================
+       تب ۰: پنل مدیریتی ادمین (آمار سه‌بعدی نئونی + لیست مشاوران + پروفایل اختصاصی)
+       ====================================================================== -->
+  <section id="tab-admin" class="tab-pane active">
+    <!-- نوار وضعیت ادمین و دسترسی سریع به تمام پنل‌ها -->
+    <div class="admin-role-banner">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <svg class="ico3d ico3d-lg"><use href="#i-shield"/></svg>
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span style="font-family:var(--font-brand);font-size:17px;font-weight:800">پنل مدیریت کل سامانه گیلنا</span>
+            <span class="admin-badge-pill">سطح دسترسی: مدیر کل (Admin)</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px">
+            دسترسی کامل به عملکرد مشاوران، پروفایل دانش‌آموزان هر مشاور، اسکریپت کارشناس فروش و اسکریپت مشاور تخصصی
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="tool-chip accent" data-tab="script"><svg class="ico3d ico3d-sm"><use href="#i-mic"/></svg>اسکریپت فروش</button>
+        <button type="button" class="tool-chip accent" data-tab="counselor_script"><svg class="ico3d ico3d-sm"><use href="#i-grad"/></svg>اسکریپت مشاوره</button>
+        <button type="button" class="btn-primary" id="btnOpenAddCounselor" style="width:auto;min-height:44px;padding:8px 14px;font-size:13.5px">
+          <svg class="ico3d ico3d-sm"><use href="#i-new"/></svg>افزودن مشاور جدید
+        </button>
+      </div>
+    </div>
+
+    <!-- نمای اصلی پنل مدیریت (لیست مشاوران و جداول سه‌بعدی نئونی) -->
+    <div id="adminOverviewView">
+      <!-- کارت‌های KPI سه‌بعدی نئونی -->
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <button type="button" class="tool-chip accent" id="btnAdminRefresh">به‌روزرسانی از سرور</button>
+        <span id="adminSyncStatus" style="font-size:12.5px;color:var(--muted)"></span>
+      </div>
+      <div class="neon-kpi-grid" id="adminNeonKpiGrid"></div>
+
+      <!-- جدول سه‌بعدی نئونی ۱: مشاورین و میزان دانش‌آموزی که ثبت کردن -->
+      <div class="neon-3d-section">
+        <div class="stage-head">
+          <span class="stage-badge"><svg class="ico3d ico3d-head"><use href="#i-family"/></svg>جدول سه‌بعدی عملکرد مشاوران و میزان ثبت دانش‌آموز</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <input id="adminCounselorSearch" placeholder="جستجوی نام مشاور یا تخصص..." style="min-height:42px;padding:6px 12px;border-radius:10px;background:var(--input);border:1px solid var(--border);font-size:13.5px;min-width:200px">
+          </div>
+        </div>
+
+        <div class="neon-3d-table-wrap">
+          <table class="neon-3d-table">
+            <thead>
+              <tr>
+                <th>رتبه</th>
+                <th>نام مشاور / کارشناس</th>
+                <th>نقش در سامانه</th>
+                <th>کل دانش‌آموزان ثبت‌شده</th>
+                <th>جلسه فیکس‌شده</th>
+                <th>در حال پیگیری</th>
+                <th>ثبت‌نام قطعی</th>
+                <th>نرخ تبدیل</th>
+                <th>پروفایل و مدیریت</th>
+              </tr>
+            </thead>
+            <tbody id="adminCounselorsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- جدول سه‌بعدی نئونی ۲: آمار کلی وضعیت دانش‌آموزان در کل سامانه -->
+      <div class="neon-3d-section">
+        <div class="stage-head">
+          <span class="stage-badge"><svg class="ico3d ico3d-head"><use href="#i-funnel"/></svg>جدول سه‌بعدی آمار تفکیکی وضعیت کل دانش‌آموزان</span>
+        </div>
+        <div class="neon-3d-table-wrap">
+          <table class="neon-3d-table">
+            <thead>
+              <tr>
+                <th>وضعیت قیف مشاوره</th>
+                <th>تعداد دانش‌آموز</th>
+                <th>سهم از کل پرونده‌ها</th>
+                <th>نمودار نئونی پیشرفت</th>
+                <th>مشاهده سریع</th>
+              </tr>
+            </thead>
+            <tbody id="adminFunnelTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- نمای پروفایل اختصاصی یک مشاور و مشاهده وضعیت دانش‌آموزانش -->
+    <div id="counselorProfileView" style="display:none">
+      <div style="margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn-secondary" id="btnBackToAdminList">
+          <svg class="ico3d ico3d-sm"><use href="#i-dash"/></svg>بازگشت به جدول کل مشاوران
+        </button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="tool-chip accent" id="btnAddStudentForCounselor">
+            <svg class="ico3d ico3d-sm"><use href="#i-new"/></svg>ثبت دانش‌آموز جدید برای این مشاور
+          </button>
+          <button type="button" class="tool-chip" id="btnEditCurrentCounselor">
+            <svg class="ico3d ico3d-sm"><use href="#i-pen"/></svg>ویرایش اطلاعات مشاور
+          </button>
+        </div>
+      </div>
+
+      <div class="counselor-profile-hero" id="counselorProfileHeader"></div>
+      <div class="neon-kpi-grid" id="counselorProfileKpis"></div>
+
+      <div class="neon-3d-section">
+        <div class="stage-head">
+          <span class="stage-badge"><svg class="ico3d ico3d-head"><use href="#i-grad"/></svg>جدول سه‌بعدی وضعیت دانش‌آموزان این مشاور</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input id="profileStudentSearch" placeholder="جستجوی دانش‌آموز..." style="min-height:42px;padding:6px 12px;border-radius:10px;background:var(--input);border:1px solid var(--border);font-size:13.5px">
+            <select id="profileStudentStatusFilter" style="min-height:42px;padding:6px 12px;border-radius:10px;background:var(--input);border:1px solid var(--border);font-size:13.5px">
+              <option value="">همه وضعیت‌ها</option>
+              <option value="لید جدید">لید جدید</option>
+              <option value="نیاز به تماس مجدد">نیاز به تماس مجدد</option>
+              <option value="در انتظار تایم">در انتظار تایم</option>
+              <option value="جلسه فیکس شد">جلسه فیکس شد</option>
+              <option value="منتقل‌شده به مشاور تخصصی">منتقل‌شده به مشاور تخصصی</option>
+              <option value="ثبت‌نام قطعی">ثبت‌نام قطعی</option>
+              <option value="بایگانی">بایگانی</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="neon-3d-table-wrap">
+          <table class="neon-3d-table">
+            <thead>
+              <tr>
+                <th>نام دانش‌آموز</th>
+                <th>پایه و رشته</th>
+                <th>هدف و تیپ شخصیتی</th>
+                <th>باگ درسی</th>
+                <th>زمان جلسه</th>
+                <th>وضعیت فعلی (تغییر زنده)</th>
+                <th>یادآوری</th>
+                <th>تماس و پرونده</th>
+              </tr>
+            </thead>
+            <tbody id="counselorStudentsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- ======================================================================
        تب ۱: اسکریپت زنده ۱۰ مرحله‌ای (سؤال + باکس زیر هم)
        ====================================================================== -->
-  <section id="tab-script" class="tab-pane active">
+  <section id="tab-script" class="tab-pane">
     <div class="stage-strip" id="mobileStageStrip"></div>
 
     <div class="script-layout">
@@ -1352,7 +1661,7 @@ form,.card,.qa-block,.field,.time-box,.time-grid-ltr,.stepper{
         <!-- مرحله ۱ -->
         <div class="card" id="stage-1">
           <div class="stage-head">
-            <span class="stage-badge"><svg class="ico3d ico3d-head"><use href="#i-mic"/></svg><span class="stage-num">۱</span> شروع تماس، معرفی و تشکیل فایل</span>
+            <span class="stage-badge"><svg class="ico3d ico3d-head"><use href="#i-mic"/></svg><span class="stage-num">۱</span> پنل کارشناس فروش: شروع تماس، معرفی و تشکیل فایل</span>
             <button type="button" class="tool-chip" id="btnResetForm"><svg class="ico3d ico3d-sm"><use href="#i-new"/></svg>فایل جدید</button>
           </div>
 
@@ -1827,14 +2136,112 @@ form,.card,.qa-block,.field,.time-box,.time-grid-ltr,.stepper{
     </div>
   </section>
 
+
   <!-- ======================================================================
-       تب ۲: داشبورد CRM (با باکس یادآوری روی کارت + تماس مستقیم دانش‌آموز و حامی)
+       تب مشاور تخصصی: اسکریپت زنده جلسه مشاوره تخصصی و جمع‌بندی ثبت‌نام
+       ====================================================================== -->
+  <section id="tab-counselor_script" class="tab-pane">
+    <div class="card">
+      <div class="stage-head">
+        <span class="stage-badge"><svg class="ico3d ico3d-head"><use href="#i-grad"/></svg>اسکریپت زنده جلسه مشاوره تخصصی (دسترسی ادمین و مشاور)</span>
+      </div>
+
+      <div class="counselor-bar">
+        <div class="field" style="flex:1;min-width:220px">
+          <label><svg class="ico3d ico3d-sm"><use href="#i-user"/></svg>انتخاب پرونده دانش‌آموز از CRM برای بارگذاری خودکار اطلاعات</label>
+          <select id="cs_lead_select">
+            <option value="">-- انتخاب دانش‌آموز جهت اجرای جلسه مشاوره --</option>
+          </select>
+        </div>
+        <div class="field" style="flex:1;min-width:200px">
+          <label><svg class="ico3d ico3d-sm"><use href="#i-pen"/></svg>نام مشاور تخصصی برگزارکننده جلسه</label>
+          <input id="cs_specialist_name" placeholder="نام مشاور تخصصی">
+        </div>
+      </div>
+
+      <div id="cs_student_snapshot" class="font-preview-box" style="margin-bottom:14px">
+        <div style="font-size:13px;color:var(--muted)">یک دانش‌آموز را از لیست بالا انتخاب کنید تا هدف، تیپ شخصیتی (جنگل/کویر) و باگ اصلی ثبت‌شده توسط کارشناس فروش در متن اسکریپت جایگذاری شود.</div>
+      </div>
+
+      <!-- مرحله ۱ مشاوره تخصصی -->
+      <div class="qa-block" style="margin-bottom:14px">
+        <div class="stage-badge" style="margin-bottom:8px"><span class="stage-num">۱</span> معارفه تخصصی، ایجاد اقتدار و مرور پرونده اولیه</div>
+        <div class="script-line">
+          سلام <span class="dyn-var" id="cs_v_name">نام دانش‌آموز</span> جان، وقتت بخیر عزیزم؛ همچنین سلام خدمت <span class="dyn-var" id="cs_v_supporter">حامی محترم</span> که کنار شما حضور دارن.
+          من <span class="dyn-var" id="cs_v_specialist">مشاور تخصصی</span> هستم، مشاور ارشد و برنامه‌ریز تخصصی رشته <span class="dyn-var" id="cs_v_major">رشته</span> در مجموعه گیلنا.
+          پرونده‌ای که همکارم برات تشکیل داده بود رو کامل بررسی کردم؛ دیدم که هدفت <span class="dyn-var" id="cs_v_goal">هدف دانش‌آموز</span> هست و توی مطالعه هم با چالش <span class="dyn-var" id="cs_v_bug">باگ اصلی</span> روبه‌رو بودی. درسته عزیزم؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span>
+        </div>
+      </div>
+
+      <!-- مرحله ۲ مشاوره تخصصی -->
+      <div class="qa-block" style="margin-bottom:14px">
+        <div class="stage-badge" style="margin-bottom:8px"><span class="stage-num">۲</span> کالبدشکافی چهار رکن مطالعه و تحلیل تراز / ساعت مطالعه</div>
+        <div class="script-line">
+          ببین <span class="dyn-var" id="cs_v_name2">نام دانش‌آموز</span> جان، توی جلسه هدیه امروز قراره دقیقاً نقشه‌ی رسیدن به <span class="dyn-var" id="cs_v_goal2">هدف دانش‌آموز</span> رو برات بچینیم. الان میانگین روزی چند ساعت مطالعه مفید داری و توی آزمون‌های آزمایشی اخیرت تراز یا درصدت در چه حده؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span>
+        </div>
+        <div class="field-grid two-col">
+          <div class="field">
+            <label>ساعت مطالعه مفید فعلی و تعداد تست روزانه</label>
+            <input id="cs_study_hours" placeholder="مثلاً: روزی ۴ ساعت مفید، ۴۰ تست">
+          </div>
+          <div class="field">
+            <label>سطح درسی و نقاط قوت / ضعف</label>
+            <input id="cs_academic_level" placeholder="مثلاً: زیست قوی، فیزیک و شیمی نیازمند آموزش پایه">
+          </div>
+        </div>
+      </div>
+
+      <!-- مرحله ۳ مشاوره تخصصی -->
+      <div class="qa-block" style="margin-bottom:14px">
+        <div class="stage-badge" style="margin-bottom:8px"><span class="stage-num">۳</span> ارائه نقشه راه اختصاصی (متناسب با تیپ جنگل / کویر)</div>
+        <div class="script-line">
+          با توجه به روحیه‌ی <span class="dyn-var" id="cs_v_personality">تیپ شخصیتی</span> که داری، برنامه‌ریزی تو باید طوری طراحی بشه که هم انگیزه‌ت حفظ بشه و هم هر شب با تکنیک مرور و تست زمان‌دار، باگ <span class="dyn-var" id="cs_v_bug2">باگ اصلی</span> رو کامل از بین ببریم.
+          ما هر هفته برنامه شخصی‌سازی‌شده برات ارسال می‌کنیم، گزارش‌کار شبانه‌ت رو چک می‌کنیم و برای درس‌های ضعیف‌تر از آموزش‌های مفهومی و تست‌محور استاد احمدی استفاده می‌کنیم.
+        </div>
+      </div>
+
+      <!-- مرحله ۴ مشاوره تخصصی -->
+      <div class="qa-block" style="margin-bottom:14px">
+        <div class="stage-badge" style="margin-bottom:8px"><span class="stage-num">۴</span> جمع‌بندی با والدین و تعیین وضعیت نهایی پرونده</div>
+        <div class="script-line">
+          <span class="dyn-var" id="cs_v_supporter2">حامی محترم</span>، با توجه به پتانسیل <span class="dyn-var" id="cs_v_name3">نام دانش‌آموز</span> و فاصله‌ای که تا کنکور باقی مونده، اگر از همین هفته استارت برنامه‌ریزی و پشتیبانی مستمر رو بزنیم، کاملاً می‌تونیم به هدفش برسونیمش. نظرتون چیه که از همین امروز پرونده‌ش رو وارد طرح مشاوره تخصصی کنیم؟ <span class="pause-tag"><svg class="ico3d ico3d-sm"><use href="#i-pause"/></svg>مکث</span>
+        </div>
+
+        <div class="field-grid two-col" style="margin-top:10px">
+          <div class="field">
+            <label>نتیجه و گزارش جلسه مشاوره تخصصی</label>
+            <textarea id="cs_session_report" placeholder="جمع‌بندی جلسه مشاوره تخصصی، طرح پیشنهادی و واکنش خانواده..."></textarea>
+          </div>
+          <div class="field">
+            <label>به‌روزرسانی وضعیت نهایی دانش‌آموز در CRM</label>
+            <select id="cs_final_status">
+              <option value="ثبت‌نام قطعی">ثبت‌نام قطعی</option>
+              <option value="منتقل‌شده به مشاور تخصصی">منتقل‌شده به مشاور تخصصی</option>
+              <option value="نیاز به تماس مجدد">نیاز به تماس مجدد</option>
+              <option value="جلسه فیکس شد">جلسه فیکس شد</option>
+              <option value="بایگانی">بایگانی</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" id="btnSaveCounselorSession" style="margin-top:12px">
+          <svg class="ico3d"><use href="#i-save"/></svg>ذخیره گزارش مشاوره تخصصی و به‌روزرسانی آمار در پنل مدیریت
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       تب داشبورد CRM (همه دانش‌آموزان + فیلتر مشاور + یادآوری روی کارت)
        ====================================================================== -->
   <section id="tab-crm" class="tab-pane">
     <div class="kpi-grid" id="kpiGrid"></div>
 
-    <div class="filter-bar">
+    <div class="filter-bar" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
       <input id="searchInput" placeholder="جستجوی نام، شماره، شهر، باگ یا یادآوری...">
+      <select id="filterCounselor">
+        <option value="">همه مشاوران و کارشناسان</option>
+      </select>
       <select id="filterStatus">
         <option value="">همه وضعیت‌ها</option>
         <option value="لید جدید">لید جدید</option>
@@ -1867,6 +2274,7 @@ form,.card,.qa-block,.field,.time-box,.time-grid-ltr,.stepper{
         <thead>
           <tr>
             <th>نام و فامیل</th>
+            <th>مشاور ثبت‌کننده</th>
             <th>پایه و رشته</th>
             <th>زمان جلسه</th>
             <th>یادآوری</th>
@@ -1879,7 +2287,6 @@ form,.card,.qa-block,.field,.time-box,.time-grid-ltr,.stepper{
       </table>
     </div>
   </section>
-
   <!-- ======================================================================
        تب ۳: برنامه روزانه
        ====================================================================== -->
@@ -1998,21 +2405,148 @@ form,.card,.qa-block,.field,.time-box,.time-grid-ltr,.stepper{
       </div>
     </div>
   </section>
-</main>
 
+    <div class="card">
+      <div style="font-size:16px;font-weight:700;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:8px">
+        <svg class="ico3d ico3d-head"><use href="#i-shield"/></svg>کد SQL ساخت جداول پنل مدیریت و نقش‌ها در Supabase
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-top:0">
+        پرونده‌ها هم روی مرورگر و هم در Supabase ذخیره می‌شوند. هر مشاور فقط پرونده‌های خودش را می‌بیند و مدیر کل همه را می‌بیند. کد زیر را یک‌بار در بخش SQL Editor اجرا کنید (ایمیل ادمین را در خط آخر بنویسید):
+      </p>
+      <pre class="output-pre" id="supabaseSqlCode" dir="ltr" style="font-size:12px;max-height:200px">-- ============================================================
+-- راه‌اندازی دسترسی: هر مشاور فقط پرونده‌های خودش، ادمین همه را می‌بیند
+-- این فایل را یک‌بار در Supabase &gt; SQL Editor اجرا کنید.
+-- ============================================================
+
+-- ۱) جدول ادمین‌ها
+create table if not exists public.admins (
+  user_id uuid primary key references auth.users(id) on delete cascade
+);
+alter table public.admins enable row level security;
+
+-- ۲) ستون مالک پرونده (برای ردیف‌های جدید خودکار پر می‌شود)
+alter table public.leads add column if not exists user_id uuid default auth.uid();
+
+-- ۳) تابع تشخیص ادمین
+create or replace function public.is_admin()
+returns boolean
+language sql stable security definer
+set search_path = public
+as $$
+  select exists (select 1 from public.admins where user_id = auth.uid());
+$$;
+
+-- ۴) تابع لیست کاربران (فقط برای ادمین) تا ایمیل هر مشاور در آمار دیده شود
+create or replace function public.admin_list_users()
+returns table (id uuid, email text)
+language plpgsql stable security definer
+set search_path = public, auth
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'forbidden';
+  end if;
+  return query select u.id, u.email::text from auth.users u;
+end;
+$$;
+revoke all on function public.admin_list_users() from public, anon;
+grant execute on function public.admin_list_users() to authenticated;
+grant execute on function public.is_admin() to authenticated;
+
+-- ۵) دسترسی‌ها
+grant select, insert, update, delete on public.leads to authenticated;
+grant select on public.admins to authenticated;
+
+-- ۶) سیاست‌های جدول admins
+drop policy if exists "admins_self" on public.admins;
+create policy "admins_self" on public.admins for select to authenticated
+  using (user_id = auth.uid());
+
+-- ۷) سیاست‌های جدول leads (جایگزین سیاست‌های قبلی)
+alter table public.leads enable row level security;
+drop policy if exists "leads_select" on public.leads;
+drop policy if exists "leads_insert" on public.leads;
+drop policy if exists "leads_update" on public.leads;
+drop policy if exists "leads_delete" on public.leads;
+
+create policy "leads_select" on public.leads for select to authenticated
+  using (user_id = auth.uid() or public.is_admin());
+create policy "leads_insert" on public.leads for insert to authenticated
+  with check (user_id = auth.uid());
+create policy "leads_update" on public.leads for update to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "leads_delete" on public.leads for delete to authenticated
+  using (user_id = auth.uid());
+
+-- ۸) پرونده‌های تستیِ قبلی که مالک ندارند را به یک کاربر بدهید (اختیاری):
+-- update public.leads set user_id = (select id from auth.users where email = 'counselor@example.com') where user_id is null;
+
+-- ۸.۵) نقش هر کاربر: specialist، sales یا consultant_sales (کاربری که نقش ندارد = sales)
+create table if not exists public.crm_user_roles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  role text not null check (role in ('specialist', 'sales', 'consultant_sales'))
+);
+alter table public.crm_user_roles enable row level security;
+drop policy if exists "roles_self" on public.crm_user_roles;
+create policy "roles_self" on public.crm_user_roles for select to authenticated
+  using (user_id = auth.uid());
+
+create or replace function public.my_role()
+returns text
+language plpgsql stable security definer
+set search_path = public
+as $$
+begin
+  if public.is_admin() then return 'admin'; end if;
+  return coalesce((select role from public.crm_user_roles where user_id = auth.uid()), 'sales');
+end;
+$$;
+grant execute on function public.my_role() to authenticated;
+
+-- ۸.۶) جدول مشاوران (فقط ادمین می‌تواند تغییر دهد)
+create table if not exists public.crm_counselors (
+  id text primary key,
+  name text not null,
+  role text,
+  phone text,
+  phone2 text,
+  emergency text,
+  specialty text,
+  email text,
+  active boolean default true,
+  updated_at timestamptz default now()
+);
+alter table public.crm_counselors enable row level security;
+drop policy if exists "counselors_select" on public.crm_counselors;
+drop policy if exists "counselors_write" on public.crm_counselors;
+create policy "counselors_select" on public.crm_counselors for select to authenticated
+  using (public.is_admin());
+create policy "counselors_write" on public.crm_counselors for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+grant select, insert, update, delete on public.crm_counselors to authenticated;
+
+-- ۹) تعریف ادمین: ایمیل خودتان را بنویسید و این خط را اجرا کنید
+-- insert into public.admins (user_id) select id from auth.users where email = 'ADMIN_EMAIL_HERE' on conflict do nothing;
+</pre>
+      <button type="button" class="btn-secondary" id="btnCopySql"><svg class="ico3d ico3d-sm"><use href="#i-copy"/></svg>کپی کد SQL سوپابیس</button>
+    </div>
+
+</main>
 <!-- دکمه شناور بهانه‌های رایج -->
 <button type="button" class="fab-obj" id="btnOpenObj">
   <svg class="ico3d ico3d-nav"><use href="#i-shield"/></svg>بهانه‌های رایج
 </button>
 
-<!-- نوار ناوبری پایین ۴ تبه اندروید -->
-<nav class="bottom-nav">
-  <button type="button" class="active" data-tab="script"><svg class="ico3d ico3d-nav"><use href="#i-mic"/></svg><span>اسکریپت</span></button>
-  <button type="button" data-tab="crm"><svg class="ico3d ico3d-nav"><use href="#i-dash"/></svg><span>داشبورد</span></button>
-  <button type="button" data-tab="schedule"><svg class="ico3d ico3d-nav"><use href="#i-cal"/></svg><span>برنامه روزانه</span></button>
-  <button type="button" data-tab="backup"><svg class="ico3d ico3d-nav"><use href="#i-gear"/></svg><span>فونت و بکاپ</span></button>
-</nav>
 
+<!-- نوار ناوبری پایین ۶ تبه اندروید -->
+<nav class="bottom-nav">
+  <button type="button" class="active" data-tab="admin"><svg class="ico3d ico3d-nav"><use href="#i-shield"/></svg><span>مدیریت</span></button>
+  <button type="button" data-tab="script"><svg class="ico3d ico3d-nav"><use href="#i-mic"/></svg><span>فروش</span></button>
+  <button type="button" data-tab="counselor_script"><svg class="ico3d ico3d-nav"><use href="#i-grad"/></svg><span>مشاوره</span></button>
+  <button type="button" data-tab="crm"><svg class="ico3d ico3d-nav"><use href="#i-dash"/></svg><span>داشبورد</span></button>
+  <button type="button" data-tab="schedule"><svg class="ico3d ico3d-nav"><use href="#i-cal"/></svg><span>برنامه</span></button>
+  <button type="button" data-tab="backup"><svg class="ico3d ico3d-nav"><use href="#i-gear"/></svg><span>تنظیمات</span></button>
+</nav>
 <!-- مودال خروجی نهایی -->
 <div class="modal-backdrop" id="outputModal">
   <div class="modal-box">
@@ -2085,8 +2619,66 @@ form,.card,.qa-block,.field,.time-box,.time-grid-ltr,.stepper{
   </div>
 </div>
 
-</div><!-- پایان #appRoot -->
 
+<!-- مودال افزودن / ویرایش مشاور در پنل مدیریت -->
+<div class="modal-backdrop" id="counselorModal">
+  <div class="modal-box" style="max-width:480px">
+    <div class="modal-head">
+      <span class="modal-title" id="counselorModalTitle"><svg class="ico3d"><use href="#i-user"/></svg>افزودن مشاور / کارشناس جدید</span>
+      <button type="button" class="tool-chip" data-close-modal="counselorModal"><svg class="ico3d ico3d-sm"><use href="#i-close"/></svg></button>
+    </div>
+    <form id="counselorForm" autocomplete="off">
+      <input type="hidden" id="c_edit_id">
+      <div class="field" style="margin-bottom:10px">
+        <label>نام و نام خانوادگی مشاور / کارشناس *</label>
+        <input id="c_name" placeholder="مثلاً: استاد محمدحسین رضوانی‌فر" required>
+      </div>
+      <div class="field" style="margin-bottom:10px">
+        <label>نقش و سطح دسترسی</label>
+        <select id="c_role">
+          <option value="مدیر کل (Admin)">مدیر کل (Admin)</option>
+          <option value="مشاور تخصصی">مشاور تخصصی</option>
+          <option value="کارشناس فروش">کارشناس فروش</option>
+          <option value="مشاور و کارشناس فروش">مشاور و کارشناس فروش</option>
+        </select>
+      </div>
+      <div class="field-grid two-col" style="margin-bottom:10px">
+        <div class="field">
+          <label>شماره تماس</label>
+          <input id="c_phone" type="tel" inputmode="numeric" placeholder="09xxxxxxxxx">
+        </div>
+        <div class="field">
+          <label>رشته / حوزه تخصصی</label>
+          <input id="c_specialty" placeholder="تجربی / انسانی / ریاضی">
+        </div>
+      </div>
+      <div class="field-grid two-col" style="margin-bottom:10px">
+        <div class="field">
+          <label>شماره دوم</label>
+          <input id="c_phone2" type="tel" inputmode="numeric" placeholder="09xxxxxxxxx">
+        </div>
+        <div class="field">
+          <label>شماره اضطراری</label>
+          <input id="c_emergency" type="tel" inputmode="numeric" placeholder="09xxxxxxxxx">
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:10px">
+        <label>ایمیل کاربری (جهت اتصال به لاگین)</label>
+        <input id="c_email" type="email" dir="ltr" placeholder="counselor@example.com">
+      </div>
+      <div class="field" style="margin-bottom:14px">
+        <label>وضعیت فعالیت</label>
+        <select id="c_active">
+          <option value="true">فعال</option>
+          <option value="false">غیرفعال</option>
+        </select>
+      </div>
+      <button type="submit" class="btn-primary"><svg class="ico3d"><use href="#i-save"/></svg>ذخیره اطلاعات مشاور</button>
+    </form>
+  </div>
+</div>
+
+</div><!-- پایان #appRoot -->
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   'use strict';
@@ -2246,6 +2838,584 @@ document.addEventListener('DOMContentLoaded', function () {
   if (getEl('f_counselor') && savedCounselor) getEl('f_counselor').value = savedCounselor;
 
   function saveLeads() { SafeStorage.set('gilna_leads_v10', leads); }
+
+  /* ==========================================================================
+     ۲.۴ همگام‌سازی با Supabase (هر مشاور فقط پرونده‌های خودش؛ ادمین همه را می‌بیند)
+     ========================================================================== */
+  let allLeads = [];            // فقط برای ادمین: پرونده‌های همه مشاوران
+  window.__isAdmin = false;
+  window.__role = 'sales';
+  let adminLastSync = '';
+  /* تب‌های مجاز هر نقش (اولین مورد = تب شروع) */
+  const ROLE_TABS = {
+    admin: ['admin', 'script', 'counselor_script', 'crm', 'schedule', 'backup'],
+    sales: ['script'],
+    consultant_sales: ['counselor_script', 'script'],
+    specialist: ['counselor_script', 'crm', 'schedule']
+  };
+
+  async function syncLeadToSupabase(lead) {
+    if (typeof supabaseClient === 'undefined' || !lead || !lead.id) return;
+    try {
+      const { error } = await supabaseClient.from('leads')
+        .upsert({ id: String(lead.id), data: lead, updated_at: new Date().toISOString() });
+      if (error) { console.error('Supabase save error:', error); toast('⚠ ذخیره روی سرور انجام نشد؛ دوباره وارد شوید'); }
+      else console.log('Synced to Supabase:', lead.id);
+    } catch (err) { console.error('Supabase network error:', err); }
+  }
+
+  async function syncAllLeadsToSupabase(list) {
+    if (typeof supabaseClient === 'undefined' || !list || !list.length) return;
+    try {
+      const now = new Date().toISOString();
+      const { error } = await supabaseClient.from('leads')
+        .upsert(list.filter(l => l && l.id).map(l => ({ id: String(l.id), data: l, updated_at: now })));
+      if (error) console.error('Supabase bulk error:', error);
+    } catch (err) { console.error('Supabase bulk network error:', err); }
+  }
+
+  async function deleteLeadFromSupabase(id) {
+    if (typeof supabaseClient === 'undefined' || !id) return;
+    try {
+      const { error } = await supabaseClient.from('leads').delete().eq('id', String(id));
+      if (error) console.error('Supabase delete error:', error);
+    } catch (err) { console.error('Supabase delete network error:', err); }
+  }
+
+  /* پرونده‌های خودِ کاربر وارد‌شده (برای مشاور و همچنین برای ادمین) */
+  async function fetchLeadsFromSupabase(uid) {
+    if (typeof supabaseClient === 'undefined' || !uid) return;
+    try {
+      let qy = supabaseClient.from('leads').select('id,data');
+      if (window.__role !== 'specialist') qy = qy.eq('user_id', uid);   // مشاور تخصصی: خودش + پرونده‌های منتقل‌شده (طبق RLS)
+      const { data, error } = await qy.order('updated_at', { ascending: false });
+      if (error) { console.error('Supabase fetch error:', error); return; }
+      const remote = (data || []).map(r => r.data);
+      const owner = SafeStorage.get('gilna_leads_owner', '');
+      let merged = remote;
+      if (!owner) {
+        /* اولین ورود روی این مرورگر: پرونده‌های قدیمیِ محلی به سرور منتقل می‌شوند */
+        const have = new Set(remote.map(l => String(l.id)));
+        const extra = (leads || []).filter(l => l && l.id && !String(l.id).startsWith('sample-') && !have.has(String(l.id)));
+        if (extra.length) { await syncAllLeadsToSupabase(extra); merged = remote.concat(extra); }
+      }
+      leads = merged;
+      SafeStorage.set('gilna_leads_owner', uid);
+      saveLeads();
+      renderCRM(); renderSchedule();
+      if (typeof populateSpecialistLeadSelect === 'function') populateSpecialistLeadSelect();
+    } catch (err) { console.error('Supabase fetch network error:', err); }
+  }
+
+  /* فقط ادمین: همه پرونده‌ها + ایمیل مالک هر پرونده */
+  async function refreshAdminData() {
+    if (!window.__isAdmin || typeof supabaseClient === 'undefined') return;
+    try {
+      const [rowsRes, usersRes] = await Promise.all([
+        supabaseClient.from('leads').select('id,data,user_id,updated_at').order('updated_at', { ascending: false }),
+        supabaseClient.rpc('admin_list_users')
+      ]);
+      if (rowsRes.error) { console.error('Admin fetch error:', rowsRes.error); toast('خطا در دریافت اطلاعات ادمین'); return; }
+      const emails = {}, roles = {};
+      (usersRes.data || []).forEach(u => { emails[u.id] = u.email; roles[u.id] = u.role || ''; });
+      allLeads = (rowsRes.data || []).map(r => Object.assign({}, r.data, {
+        id: r.id, _uid: r.user_id || '', _email: emails[r.user_id] || '', _role: roles[r.user_id] || '', _updated: r.updated_at
+      }));
+      adminLastSync = new Date().toLocaleTimeString('fa-IR');
+      const st = getEl('adminSyncStatus');
+      if (st) st.textContent = `آخرین دریافت از سرور: ${adminLastSync} • ${allLeads.length} پرونده`;
+    } catch (err) { console.error('Admin fetch network error:', err); }
+  }
+
+  function adminSource() { return window.__isAdmin ? allLeads : leads; }
+
+  /* نام مشاورِ مؤثر: اگر ایمیل مالک پرونده با یکی از مشاوران لیست مطابقت داشت همان نام، وگرنه ایمیل، وگرنه نام تایپ‌شده */
+  function effCounselor(l) {
+    if (!window.__isAdmin) return (l.counselor || '').trim();
+    const em = (l._email || '').toLowerCase();
+    if (em) {
+      const c = counselors.find(x => x.email && x.email.trim().toLowerCase() === em);
+      return c ? c.name.trim() : em;
+    }
+    return (l.counselor || '').trim();
+  }
+
+  window.gilnaAfterLogin = async function () {
+    if (typeof supabaseClient === 'undefined') return;
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) return;
+    const uid = session.user.id;
+    if (window.__loginBusy === uid) return;
+    window.__loginBusy = uid;
+    try {
+      let role = 'sales';
+      const r = await supabaseClient.rpc('my_role');
+      if (!r.error && r.data) role = r.data;
+      window.__role = role;
+      const isAdmin = role === 'admin';
+      window.__isAdmin = isAdmin;
+      const allowed = ROLE_TABS[role] || ROLE_TABS.sales;
+      document.querySelectorAll('[data-tab]').forEach(b => { b.style.display = allowed.includes(b.dataset.tab) ? '' : 'none'; });
+      document.querySelectorAll('.tab-pane').forEach(p => { const t = p.id.replace('tab-', ''); p.style.display = allowed.includes(t) ? '' : 'none'; });
+      await fetchLeadsFromSupabase(uid);
+      if (isAdmin) { await fetchCounselorsFromSupabase(); await refreshAdminData(); }
+      switchTab(allowed[0]);
+    } finally { window.__loginBusy = null; }
+  };
+  setTimeout(() => { if (window.__sessionActive) window.gilnaAfterLogin(); }, 0);
+  window.gilnaOnLogout = function () { window.__isAdmin = false; allLeads = []; window.__loginBusy = null; };
+  getEl('btnAdminRefresh')?.addEventListener('click', async () => { await refreshAdminData(); renderAdminPanel(); toast('اطلاعات از سرور به‌روزرسانی شد'); });
+
+  /* ==========================================================================
+     ۲.۵ مدیریت مشاوران، نقش ادمین و آمار سه‌بعدی نئونی پنل مدیریت
+     ========================================================================== */
+  const defaultCounselors = [
+    {
+      id: 'c-spec-1',
+      name: 'استاد شکرانی',
+      role: 'مشاور تخصصی',
+      phone: '09163334455',
+      email: 'shokrani@gilna.ir',
+      specialty: 'تجربی و ریاضی',
+      active: true
+    },
+    {
+      id: 'c-sales-1',
+      name: 'کارشناس فروش ۱',
+      role: 'کارشناس فروش',
+      phone: '09165556677',
+      email: 'sales1@gilna.ir',
+      specialty: 'تماس اول و جذب',
+      active: true
+    }
+  ];
+
+  let counselors = SafeStorage.get('gilna_counselors_v10', defaultCounselors).filter(c => c.id !== 'c-admin-1');
+  let selectedProfileCounselorId = null;
+
+  function saveCounselors() {
+    SafeStorage.set('gilna_counselors_v10', counselors);
+    syncCounselorsToSupabase(counselors);
+  }
+
+  async function syncCounselorsToSupabase(list) {
+    if (!window.__isAdmin || typeof supabaseClient === 'undefined') return;
+    try {
+      const rows = list.map(c => ({
+        id: String(c.id), name: c.name || '', role: c.role || '',
+        phone: c.phone || '', phone2: c.phone2 || '', emergency: c.emergency || '',
+        specialty: c.specialty || '', email: c.email || '', active: c.active !== false,
+        updated_at: new Date().toISOString()
+      }));
+      if (!rows.length) return;
+      const { error } = await supabaseClient.from('crm_counselors').upsert(rows);
+      if (error) { console.error('Counselor sync error:', error); toast('خطا در ذخیره مشاور در سرور'); }
+    } catch (err) { console.error('Counselor sync network error:', err); }
+  }
+
+  async function deleteCounselorFromSupabase(id) {
+    if (!window.__isAdmin || typeof supabaseClient === 'undefined') return;
+    const { error } = await supabaseClient.from('crm_counselors').delete().eq('id', String(id));
+    if (error) console.error('Counselor delete error:', error);
+  }
+
+  async function fetchCounselorsFromSupabase() {
+    if (!window.__isAdmin || typeof supabaseClient === 'undefined') return;
+    try {
+      const { data, error } = await supabaseClient.from('crm_counselors').select('*');
+      if (error) { console.error('Counselor fetch error:', error); return; }
+      if (!data || !data.length) {
+        // بار اول: لیست محلی به سرور منتقل می‌شود
+        await syncCounselorsToSupabase(counselors);
+        return;
+      }
+      counselors = data.map(r => ({
+        id: r.id, name: r.name || '', role: r.role || 'مشاور تخصصی',
+        phone: r.phone || '', phone2: r.phone2 || '', emergency: r.emergency || '',
+        specialty: r.specialty || '', email: r.email || '', active: r.active !== false
+      }));
+      SafeStorage.set('gilna_counselors_v10', counselors);
+    } catch (err) { console.error('Counselor fetch network error:', err); }
+  }
+
+  // اطمینان از اینکه نام هر مشاوری که در فایل‌های دانش‌آموز ثبت شده در لیست مشاوران دیده شود
+  function getMergedCounselors() {
+    const map = new Map();
+    counselors.forEach(c => map.set(c.name.trim(), { ...c }));
+    adminSource().forEach(l => {
+      const cname = effCounselor(l);
+      if (cname && !map.has(cname)) {
+        map.set(cname, {
+          id: 'auto-' + encodeURIComponent(cname),
+          name: cname,
+          role: ({ admin: 'مدیر کل (Admin)', specialist: 'مشاور تخصصی', sales: 'کارشناس فروش' })[l._role] || 'کارشناس / مشاور',
+          phone: '',
+          email: l._email || '',
+          specialty: l.major || 'عمومی',
+          active: true,
+          isAuto: true
+        });
+      }
+    });
+    return Array.from(map.values());
+  }
+
+  function getLeadsForCounselor(counselorName) {
+    const target = (counselorName || '').trim();
+    return adminSource().filter(l => {
+      const lc = effCounselor(l);
+      if (!target) return !lc;
+      return lc === target;
+    });
+  }
+
+  function renderAdminPanel() {
+    const kpiGrid = getEl('adminNeonKpiGrid');
+    const tbody = getEl('adminCounselorsTableBody');
+    const funnelBody = getEl('adminFunnelTableBody');
+    if (!kpiGrid || !tbody || !funnelBody) return;
+
+    const src = adminSource();
+    const allCounselors = getMergedCounselors();
+    const totalStudents = src.length;
+    const totalFixed = src.filter(l => l.status === 'جلسه فیکس شد').length;
+    const totalReg = src.filter(l => l.status === 'ثبت‌نام قطعی').length;
+    const totalRate = totalStudents ? Math.round((totalReg / totalStudents) * 100) : 0;
+
+    kpiGrid.innerHTML = `
+      <div class="neon-kpi-card">
+        <svg class="ico3d"><use href="#i-family"/></svg>
+        <div class="neon-kpi-num">${allCounselors.length}</div>
+        <div class="neon-kpi-lbl">تعداد مشاوران و کارشناسان</div>
+      </div>
+      <div class="neon-kpi-card">
+        <svg class="ico3d"><use href="#i-grad"/></svg>
+        <div class="neon-kpi-num">${totalStudents}</div>
+        <div class="neon-kpi-lbl">کل دانش‌آموزان ثبت‌شده</div>
+      </div>
+      <div class="neon-kpi-card">
+        <svg class="ico3d"><use href="#i-clock"/></svg>
+        <div class="neon-kpi-num">${totalFixed}</div>
+        <div class="neon-kpi-lbl">جلسات فیکس‌شده کل</div>
+      </div>
+      <div class="neon-kpi-card">
+        <svg class="ico3d"><use href="#i-star"/></svg>
+        <div class="neon-kpi-num">${totalReg} <span style="font-size:14px">(${totalRate}%)</span></div>
+        <div class="neon-kpi-lbl">ثبت‌نام قطعی و نرخ تبدیل</div>
+      </div>
+    `;
+
+    const q = (getEl('adminCounselorSearch')?.value || '').trim().toLowerCase();
+    const enriched = allCounselors.map(c => {
+      const cLeads = getLeadsForCounselor(c.name);
+      const count = cLeads.length;
+      const fixed = cLeads.filter(x => x.status === 'جلسه فیکس شد').length;
+      const follow = cLeads.filter(x => ['نیاز به تماس مجدد', 'در انتظار تایم', 'منتقل‌شده به مشاور تخصصی', 'لید جدید'].includes(x.status)).length;
+      const reg = cLeads.filter(x => x.status === 'ثبت‌نام قطعی').length;
+      const rate = count ? Math.round((reg / count) * 100) : 0;
+      return { ...c, count, fixed, follow, reg, rate };
+    }).filter(c => !q || `${c.name} ${c.role} ${c.specialty || ''}`.toLowerCase().includes(q))
+      .sort((a, b) => b.count - a.count || b.reg - a.reg);
+
+    // بررسی فایل‌های بدون نام مشاور
+    const unassignedLeads = src.filter(l => !effCounselor(l));
+
+    let rowsHtml = enriched.map((c, idx) => {
+      const sharePct = totalStudents ? Math.round((c.count / totalStudents) * 100) : 0;
+      const roleClass = c.role.includes('Admin') ? 'gold' : (c.role.includes('تخصصی') ? 'purple' : '');
+      return `
+        <tr>
+          <td><span class="neon-rank-badge">${idx + 1}</span></td>
+          <td>
+            <div style="font-weight:800;font-size:14.5px;color:var(--text)">${escHtml(c.name)}</div>
+            <div style="font-size:12px;color:var(--muted)">${escHtml(c.specialty || 'همه رشته‌ها')} ${c.active === false ? '• <span style="color:var(--danger)">غیرفعال</span>' : ''}</div>
+            <div style="font-size:12px;color:var(--muted);direction:ltr;text-align:right">${c.phone ? `تلفن: ${escHtml(c.phone)}` : ''}${c.phone2 ? ` • دوم: ${escHtml(c.phone2)}` : ''}${c.emergency ? ` • اضطراری: ${escHtml(c.emergency)}` : ''}</div>
+          </td>
+          <td><span class="neon-num-pill ${roleClass}" style="font-size:12px">${escHtml(c.role)}</span></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="neon-num-pill">${c.count} دانش‌آموز</span>
+              <span style="font-size:11.5px;color:var(--muted)">(${sharePct}%)</span>
+            </div>
+            <div class="neon-bar-track"><div class="neon-bar-fill" style="width:${Math.max(sharePct, c.count ? 10 : 0)}%"></div></div>
+          </td>
+          <td><span class="neon-num-pill gold">${c.fixed}</span></td>
+          <td><span class="neon-num-pill purple">${c.follow}</span></td>
+          <td><span class="neon-num-pill green">${c.reg}</span></td>
+          <td>
+            <div style="font-weight:800;color:var(--success)">${c.rate}%</div>
+            <div class="neon-bar-track"><div class="neon-bar-fill" style="width:${c.rate}%"></div></div>
+          </td>
+          <td>
+            <div class="table-actions">
+              <button type="button" class="tool-chip accent" data-open-counselor-profile="${escHtml(c.id)}" data-counselor-name="${escHtml(c.name)}">
+                <svg class="ico3d ico3d-sm"><use href="#i-eye"/></svg>پروفایل و دانش‌آموزان
+              </button>
+              ${!c.isAuto ? `<button type="button" class="tool-chip" data-edit-counselor="${escHtml(c.id)}" title="ویرایش">${I3D.pen}</button>` : ''}
+              ${!c.isAuto && c.id !== 'c-admin-1' ? `<button type="button" class="tool-chip btn-danger" data-delete-counselor="${escHtml(c.id)}" title="حذف">${I3D.trash}</button>` : ''}
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    if (unassignedLeads.length > 0 && (!q || 'بدون مشاور ثبت نشده'.includes(q))) {
+      const uFixed = unassignedLeads.filter(x => x.status === 'جلسه فیکس شد').length;
+      const uFollow = unassignedLeads.filter(x => ['نیاز به تماس مجدد', 'در انتظار تایم', 'منتقل‌شده به مشاور تخصصی', 'لید جدید'].includes(x.status)).length;
+      const uReg = unassignedLeads.filter(x => x.status === 'ثبت‌نام قطعی').length;
+      const uRate = Math.round((uReg / unassignedLeads.length) * 100);
+      const uShare = totalStudents ? Math.round((unassignedLeads.length / totalStudents) * 100) : 0;
+      rowsHtml += `
+        <tr>
+          <td><span class="neon-rank-badge" style="background:var(--surface2);color:var(--muted)">—</span></td>
+          <td>
+            <div style="font-weight:700;color:var(--warn)">فایل‌های بدون نام مشاور</div>
+            <div style="font-size:12px;color:var(--muted)">پرونده‌هایی که نام مشاور هنوز ثبت نشده</div>
+          </td>
+          <td><span class="status-pill">عمومی</span></td>
+          <td>
+            <span class="neon-num-pill">${unassignedLeads.length} دانش‌آموز</span>
+            <div class="neon-bar-track"><div class="neon-bar-fill" style="width:${uShare}%"></div></div>
+          </td>
+          <td><span class="neon-num-pill gold">${uFixed}</span></td>
+          <td><span class="neon-num-pill purple">${uFollow}</span></td>
+          <td><span class="neon-num-pill green">${uReg}</span></td>
+          <td><b>${uRate}%</b></td>
+          <td>
+            <button type="button" class="tool-chip accent" data-open-counselor-profile="__unassigned__" data-counselor-name="">
+              <svg class="ico3d ico3d-sm"><use href="#i-eye"/></svg>مشاهده دانش‌آموزان
+            </button>
+          </td>
+        </tr>
+      `;
+    }
+
+    tbody.innerHTML = rowsHtml || '<tr><td colspan="9" style="text-align:center;color:var(--muted)">مشاوری با این مشخصات یافت نشد.</td></tr>';
+
+    // رندر جدول سه‌بعدی آمار تفکیکی قیف وضعیت کل سامانه
+    funnelBody.innerHTML = STATUSES.map(st => {
+      const cnt = src.filter(l => l.status === st).length;
+      const pct = totalStudents ? Math.round((cnt / totalStudents) * 100) : 0;
+      const pillClass = st === 'ثبت‌نام قطعی' ? 'green' : (st === 'جلسه فیکس شد' ? 'gold' : (st === 'منتقل‌شده به مشاور تخصصی' ? 'purple' : ''));
+      return `
+        <tr>
+          <td><b>${escHtml(st)}</b></td>
+          <td><span class="neon-num-pill ${pillClass}">${cnt} نفر</span></td>
+          <td><b>${pct}%</b></td>
+          <td style="min-width:160px"><div class="neon-bar-track"><div class="neon-bar-fill" style="width:${pct}%"></div></div></td>
+          <td>
+            <button type="button" class="tool-chip" data-jump-crm-status="${escHtml(st)}">
+              <svg class="ico3d ico3d-sm"><use href="#i-dash"/></svg>مشاهده در داشبورد
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function openCounselorProfile(counselorId, counselorName) {
+    selectedProfileCounselorId = counselorId;
+    const allC = getMergedCounselors();
+    const cObj = counselorId === '__unassigned__'
+      ? { id: '__unassigned__', name: 'فایل‌های بدون نام مشاور', role: 'عمومی', phone: '', email: '', specialty: 'همه رشته‌ها', active: true }
+      : (allC.find(x => x.id === counselorId || x.name === counselorName) || { id: counselorId, name: counselorName, role: 'مشاور', phone: '', email: '', specialty: '-', active: true });
+
+    selectedProfileCounselorId = cObj.id;
+    const targetName = counselorId === '__unassigned__' ? '' : cObj.name;
+    const cLeads = getLeadsForCounselor(targetName);
+
+    const overviewEl = getEl('adminOverviewView');
+    const profileEl = getEl('counselorProfileView');
+    if (overviewEl) overviewEl.style.display = 'none';
+    if (profileEl) profileEl.style.display = 'block';
+
+    const editBtn = getEl('btnEditCurrentCounselor');
+    if (editBtn) editBtn.style.display = (cObj.id === '__unassigned__' || cObj.isAuto) ? 'none' : 'inline-flex';
+
+    const heroEl = getEl('counselorProfileHeader');
+    if (heroEl) {
+      heroEl.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:12px">
+            <svg class="ico3d ico3d-xl"><use href="#i-user"/></svg>
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span style="font-family:var(--font-brand);font-size:19px;font-weight:800">${escHtml(cObj.name)}</span>
+                <span class="admin-badge-pill">${escHtml(cObj.role)}</span>
+              </div>
+              <div style="font-size:13px;color:var(--muted);margin-top:4px;display:flex;gap:14px;flex-wrap:wrap">
+                <span>تخصص: <b>${escHtml(cObj.specialty || '-')}</b></span>
+                ${cObj.phone ? `<span>تلفن: <b dir="ltr">${escHtml(cObj.phone)}</b></span>` : ''}
+                ${cObj.phone2 ? `<span>شماره دوم: <b dir="ltr">${escHtml(cObj.phone2)}</b></span>` : ''}
+                ${cObj.emergency ? `<span>شماره اضطراری: <b dir="ltr">${escHtml(cObj.emergency)}</b></span>` : ''}
+                ${cObj.email ? `<span>ایمیل: <b dir="ltr">${escHtml(cObj.email)}</b></span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div>
+            ${cObj.phone ? renderCallLink(cObj.phone, 'تماس مستقیم با مشاور', 'student-call') : ''}
+            ${cObj.emergency ? renderCallLink(cObj.emergency, 'تماس اضطراری', 'student-call') : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    const total = cLeads.length;
+    const fixed = cLeads.filter(l => l.status === 'جلسه فیکس شد').length;
+    const reg = cLeads.filter(l => l.status === 'ثبت‌نام قطعی').length;
+    const rate = total ? Math.round((reg / total) * 100) : 0;
+
+    const pKpis = getEl('counselorProfileKpis');
+    if (pKpis) {
+      pKpis.innerHTML = `
+        <div class="neon-kpi-card"><div class="neon-kpi-num">${total}</div><div class="neon-kpi-lbl">کل دانش‌آموزان این مشاور</div></div>
+        <div class="neon-kpi-card"><div class="neon-kpi-num">${fixed}</div><div class="neon-kpi-lbl">جلسات فیکس‌شده</div></div>
+        <div class="neon-kpi-card"><div class="neon-kpi-num">${reg}</div><div class="neon-kpi-lbl">ثبت‌نام قطعی</div></div>
+        <div class="neon-kpi-card"><div class="neon-kpi-num">${rate}%</div><div class="neon-kpi-lbl">نرخ تبدیل مشاور</div></div>
+      `;
+    }
+
+    renderCounselorProfileStudents();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderCounselorProfileStudents() {
+    const tbody = getEl('counselorStudentsTableBody');
+    if (!tbody || !selectedProfileCounselorId) return;
+
+    const allC = getMergedCounselors();
+    const cObj = selectedProfileCounselorId === '__unassigned__'
+      ? { id: '__unassigned__', name: '' }
+      : (allC.find(x => x.id === selectedProfileCounselorId) || { name: '' });
+
+    const q = (getEl('profileStudentSearch')?.value || '').trim().toLowerCase();
+    const st = getEl('profileStudentStatusFilter')?.value || '';
+
+    const list = getLeadsForCounselor(cObj.name).filter(l => {
+      const hay = `${l.name} ${l.phone} ${l.location} ${l.bug} ${l.goal} ${l.reminder || ''}`.toLowerCase();
+      return (!q || hay.includes(q)) && (!st || l.status === st);
+    });
+
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted)">دانش‌آموزی با این فیلتر برای این مشاور یافت نشد.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(l => {
+      const statusOpts = STATUSES.map(s => `<option value="${escHtml(s)}"${l.status === s ? ' selected' : ''}>${escHtml(s)}</option>`).join('');
+      const remText = (l.reminder || '').trim() || '+ افزودن یادآوری';
+      return `
+        <tr>
+          <td>
+            <b>${escHtml(l.name)}</b>
+            <div style="font-size:12px;color:var(--muted)">${escHtml(l.location || '')}</div>
+          </td>
+          <td>${escHtml(l.grade || '-')} ${escHtml(l.major || '')}</td>
+          <td>
+            <div style="font-size:13px">${escHtml(l.goal || '-')}</div>
+            <div style="font-size:11.5px;color:var(--muted)">${escHtml(l.personality || '')}</div>
+          </td>
+          <td><span style="color:#FECACA;font-size:12.5px">${escHtml(l.bug || '-')}</span></td>
+          <td><span class="status-pill">${escHtml(l.schedDay)} - ${escHtml(l.schedTime)}</span></td>
+          <td>
+            ${window.__isAdmin ? `<span class="status-pill">${escHtml(l.status || '')}</span>` : `<select class="quick-status-sel" data-profile-quick-status="${escHtml(l.id)}" style="min-height:40px;font-size:13px">
+              ${statusOpts}
+            </select>`}
+          </td>
+          <td>${window.__isAdmin ? `<span style="font-size:12.5px">${escHtml((l.reminder || '').trim() || '-')}</span>` : `<button type="button" class="reminder-preview-btn" data-open-rem="${escHtml(l.id)}">${escHtml(remText)}</button>`}</td>
+          <td>
+            <div class="table-actions">
+              ${renderCallLink(l.phone, 'دانش‌آموز', 'student-call')}
+              ${renderCallLink(l.supporterPhone, 'حامی', 'supporter-call')}
+              <button type="button" class="tool-chip" data-action="output" data-id="${escHtml(l.id)}" title="مشاهده پرونده">${I3D.file}</button>
+              ${window.__isAdmin ? '' : `<button type="button" class="tool-chip" data-action="edit" data-id="${escHtml(l.id)}" title="ویرایش">${I3D.pen}</button>`}
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function openCounselorModal(editId) {
+    const form = getEl('counselorForm');
+    if (form) form.reset();
+    if (getEl('c_edit_id')) getEl('c_edit_id').value = '';
+    if (editId) {
+      const c = counselors.find(x => x.id === editId);
+      if (c) {
+        if (getEl('counselorModalTitle')) getEl('counselorModalTitle').innerHTML = `${I3D.pen} ویرایش اطلاعات مشاور`;
+        if (getEl('c_edit_id')) getEl('c_edit_id').value = c.id;
+        if (getEl('c_name')) getEl('c_name').value = c.name || '';
+        if (getEl('c_role')) getEl('c_role').value = c.role || 'مشاور تخصصی';
+        if (getEl('c_phone')) getEl('c_phone').value = c.phone || '';
+        if (getEl('c_phone2')) getEl('c_phone2').value = c.phone2 || '';
+        if (getEl('c_emergency')) getEl('c_emergency').value = c.emergency || '';
+        if (getEl('c_specialty')) getEl('c_specialty').value = c.specialty || '';
+        if (getEl('c_email')) getEl('c_email').value = c.email || '';
+        if (getEl('c_active')) getEl('c_active').value = c.active === false ? 'false' : 'true';
+      }
+    } else {
+      if (getEl('counselorModalTitle')) getEl('counselorModalTitle').innerHTML = `${I3D.user} افزودن مشاور / کارشناس جدید`;
+    }
+    openModal('counselorModal');
+  }
+
+  /* ==========================================================================
+     ۲.۶ اسکریپت زنده مشاور تخصصی (Specialist Counselor Session Script)
+     ========================================================================== */
+  function populateSpecialistLeadSelect() {
+    const sel = getEl('cs_lead_select');
+    if (!sel) return;
+    const prev = sel.value;
+    sel.innerHTML = '<option value="">-- انتخاب دانش‌آموز جهت اجرای جلسه مشاوره --</option>' +
+      leads.map(l => `<option value="${escHtml(l.id)}">${escHtml(l.name)} (${escHtml(l.grade || '-')} ${escHtml(l.major || '')}) — ${escHtml(l.status)}</option>`).join('');
+    if (prev && leads.some(l => l.id === prev)) sel.value = prev;
+    updateSpecialistVars();
+  }
+
+  function updateSpecialistVars() {
+    const leadId = getEl('cs_lead_select')?.value || '';
+    const l = leads.find(x => x.id === leadId);
+    const spName = (getEl('cs_specialist_name')?.value || '').trim() || 'مشاور تخصصی';
+
+    const nameVal = l ? l.name : 'نام دانش‌آموز';
+    const supVal = l ? (l.supporter || 'حامی محترم') : 'حامی محترم';
+    const majVal = l ? (l.major || 'رشته') : 'رشته';
+    const goalVal = l ? (l.goal || 'هدف دانش‌آموز') : 'هدف دانش‌آموز';
+    const bugVal = l ? (l.bug || 'باگ اصلی') : 'باگ اصلی';
+    const persVal = l ? (l.personality || 'تیپ شخصیتی') : 'تیپ شخصیتی';
+
+    ['cs_v_name', 'cs_v_name2', 'cs_v_name3'].forEach(id => { if (getEl(id)) getEl(id).textContent = nameVal; });
+    ['cs_v_supporter', 'cs_v_supporter2'].forEach(id => { if (getEl(id)) getEl(id).textContent = supVal; });
+    ['cs_v_goal', 'cs_v_goal2'].forEach(id => { if (getEl(id)) getEl(id).textContent = goalVal; });
+    ['cs_v_bug', 'cs_v_bug2'].forEach(id => { if (getEl(id)) getEl(id).textContent = bugVal; });
+    if (getEl('cs_v_specialist')) getEl('cs_v_specialist').textContent = spName;
+    if (getEl('cs_v_major')) getEl('cs_v_major').textContent = majVal;
+    if (getEl('cs_v_personality')) getEl('cs_v_personality').textContent = persVal;
+
+    const snap = getEl('cs_student_snapshot');
+    if (snap) {
+      if (!l) {
+        snap.innerHTML = '<div style="font-size:13px;color:var(--muted)">یک دانش‌آموز را از لیست بالا انتخاب کنید تا هدف، تیپ شخصیتی (جنگل/کویر) و باگ اصلی ثبت‌شده توسط کارشناس فروش در متن اسکریپت جایگذاری شود.</div>';
+      } else {
+        snap.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <div class="font-preview-title">پرونده فعال: ${escHtml(l.name)} (${escHtml(l.grade || '-')} ${escHtml(l.major || '')})</div>
+            <span class="status-pill">${escHtml(l.status)}</span>
+          </div>
+          <div style="font-size:13.5px;line-height:1.85">
+            🎯 <b>هدف:</b> ${escHtml(l.goal || '-')} &nbsp;|&nbsp;
+            🧠 <b>تیپ شخصیتی:</b> ${escHtml(l.personality || '-')} &nbsp;|&nbsp;
+            👨‍👩‍👧 <b>حامی:</b> ${escHtml(l.supporter || '-')} (${escHtml(l.supporterPhone || '-')})<br>
+            ⚠️ <b>باگ ثبت‌شده توسط کارشناس فروش:</b> <span style="color:#FECACA">${escHtml(l.bug || '-')}</span><br>
+            📝 <b>نظریه کارشناس فروش:</b> ${escHtml(l.expertNote || '-')}
+          </div>
+        `;
+        if (getEl('cs_final_status')) getEl('cs_final_status').value = l.status;
+      }
+    }
+  }
+
 
   /* ==========================================================================
      ۳. مدیر فونت اختصاصی آفلاین (IndexedDB + Base64 + FontFace API)
@@ -2482,8 +3652,17 @@ document.addEventListener('DOMContentLoaded', function () {
   applyTheme(SafeStorage.get('gilna_theme', 'frost'));
 
   function switchTab(tab) {
+    const allowedTabs = ROLE_TABS[window.__role] || ROLE_TABS.sales;
+    if (!allowedTabs.includes(tab)) return;
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
     document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (tab === 'admin') {
+      if (getEl('adminOverviewView')) getEl('adminOverviewView').style.display = 'block';
+      if (getEl('counselorProfileView')) getEl('counselorProfileView').style.display = 'none';
+      renderAdminPanel();
+      if (window.__isAdmin) refreshAdminData().then(renderAdminPanel);
+    }
+    if (tab === 'counselor_script') populateSpecialistLeadSelect();
     if (tab === 'crm') renderCRM();
     if (tab === 'schedule') renderSchedule();
     if (tab === 'backup') renderFontManagerUI();
@@ -2690,13 +3869,23 @@ document.addEventListener('DOMContentLoaded', function () {
       <div class="kpi-card"><div class="kpi-num">${reg}</div><div class="kpi-lbl">ثبت‌نام قطعی</div></div>
       <div class="kpi-card"><div class="kpi-num">${rate}%</div><div class="kpi-lbl">نرخ تبدیل</div></div>`;
 
+    const fcSel = getEl('filterCounselor');
+    if (fcSel) {
+      const curFc = fcSel.value;
+      const allC = getMergedCounselors();
+      fcSel.innerHTML = '<option value="">همه مشاوران و کارشناسان</option>' +
+        allC.map(c => `<option value="${escHtml(c.name)}">${escHtml(c.name)}</option>`).join('');
+      if (curFc) fcSel.value = curFc;
+    }
+
     const q = (getEl('searchInput')?.value || '').trim().toLowerCase();
+    const fc = getEl('filterCounselor')?.value || '';
     const st = getEl('filterStatus')?.value || '';
     const mj = getEl('filterMajor')?.value || '';
 
     const list = leads.filter(l => {
-      const hay = `${l.name} ${l.phone} ${l.supporterPhone} ${l.location} ${l.bug} ${l.reminder || ''}`.toLowerCase();
-      return (!q || hay.includes(q)) && (!st || l.status === st) && (!mj || l.major === mj);
+      const hay = `${l.name} ${l.phone} ${l.supporterPhone} ${l.location} ${l.bug} ${l.counselor || ''} ${l.reminder || ''}`.toLowerCase();
+      return (!q || hay.includes(q)) && (!fc || (l.counselor || '').trim() === fc) && (!st || l.status === st) && (!mj || l.major === mj);
     });
 
     if (crmViewMode === 'cards') {
@@ -2723,6 +3912,7 @@ document.addEventListener('DOMContentLoaded', function () {
           <div class="lead-meta">
             <span class="meta-item">${I3D.clock} ${escHtml(l.schedDay)} ${escHtml(l.schedTime)}</span>
             <span class="meta-item">${I3D.phone} ${escHtml(l.phone || '-')}</span>
+            <span class="meta-item">${I3D.pen} مشاور: ${escHtml(l.counselor || 'ثبت نشده')}</span>
           </div>
           ${l.bug ? `<div class="lead-bug">${I3D.warn} <span>${escHtml(l.bug)}</span></div>` : ''}
 
@@ -2759,6 +3949,7 @@ document.addEventListener('DOMContentLoaded', function () {
         return `
         <tr>
           <td><b>${escHtml(l.name)}</b><div style="font-size:12px;color:var(--muted)">${escHtml(l.location || '')}</div></td>
+          <td><span style="font-size:12.5px;color:var(--accent)">${escHtml(l.counselor || 'ثبت نشده')}</span></td>
           <td>${escHtml(l.grade || '-')} ${escHtml(l.major || '')}</td>
           <td><span class="status-pill">${escHtml(l.schedDay)} - ${escHtml(l.schedTime)}</span></td>
           <td><button type="button" class="reminder-preview-btn" data-open-rem="${escHtml(l.id)}">${escHtml(remText)}</button></td>
@@ -2943,7 +4134,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const act = actBtn.dataset.action;
       const id = actBtn.dataset.id;
       if (act === 'output') {
-        const l = leads.find(x => x.id === id);
+        const l = leads.find(x => x.id === id) || allLeads.find(x => x.id === id);
         if (l) openOutputModal(l);
       } else if (act === 'edit') {
         editLeadById(id);
@@ -2965,6 +4156,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (l) {
         l.reminder = remInput.value;
         saveLeads();
+        clearTimeout(window.__remTm); window.__remTm = setTimeout(() => syncLeadToSupabase(l), 800);
         const badge = document.querySelector(`[data-rem-saved="${id}"]`);
         if (badge) {
           badge.classList.add('show');
@@ -2983,6 +4175,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (l) {
         l.status = quickSel.value;
         saveLeads();
+        syncLeadToSupabase(l);
         renderCRM();
         toast(`وضعیت «${l.name}» به «${l.status}» تغییر یافت`);
       }
@@ -3039,6 +4232,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (l) {
         l.reminder = getEl('remModalInput')?.value || '';
         saveLeads();
+        syncLeadToSupabase(l);
         renderCRM();
         toast('یادآوری ذخیره شد');
       }
@@ -3093,6 +4287,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const idx = leads.findIndex(x => x.id === id);
     if (idx >= 0) leads[idx] = lead; else leads.unshift(lead);
     saveLeads();
+    syncLeadToSupabase(lead);
     if (getEl('editId')) getEl('editId').value = '';
     openOutputModal(lead);
     toast('فایل با موفقیت در سامانه ثبت شد');
@@ -3103,6 +4298,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (pendingDelete) {
       leads = leads.filter(x => x.id !== pendingDelete);
       saveLeads();
+      deleteLeadFromSupabase(pendingDelete);
       pendingDelete = null;
       renderCRM();
       renderSchedule();
@@ -3165,6 +4361,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (arr) {
           leads = arr;
           saveLeads();
+          syncAllLeadsToSupabase(leads.filter(l => l && !String(l.id).startsWith('sample-')));
           renderCRM();
           renderSchedule();
           toast('بکاپ با موفقیت بازیابی شد');
@@ -3191,9 +4388,177 @@ document.addEventListener('DOMContentLoaded', function () {
     }, { passive: true });
   }
 
+
+  /* رویدادهای پنل مدیریت، پروفایل مشاوران و اسکریپت مشاور تخصصی */
+  getEl('btnOpenAddCounselor')?.addEventListener('click', () => openCounselorModal(null));
+  getEl('adminCounselorSearch')?.addEventListener('input', renderAdminPanel);
+  getEl('profileStudentSearch')?.addEventListener('input', renderCounselorProfileStudents);
+  getEl('profileStudentStatusFilter')?.addEventListener('change', renderCounselorProfileStudents);
+
+  getEl('btnBackToAdminList')?.addEventListener('click', () => {
+    selectedProfileCounselorId = null;
+    if (getEl('counselorProfileView')) getEl('counselorProfileView').style.display = 'none';
+    if (getEl('adminOverviewView')) getEl('adminOverviewView').style.display = 'block';
+    renderAdminPanel();
+  });
+
+  getEl('btnEditCurrentCounselor')?.addEventListener('click', () => {
+    if (selectedProfileCounselorId && selectedProfileCounselorId !== '__unassigned__') {
+      openCounselorModal(selectedProfileCounselorId);
+    }
+  });
+
+  getEl('btnAddStudentForCounselor')?.addEventListener('click', () => {
+    const allC = getMergedCounselors();
+    const cObj = allC.find(x => x.id === selectedProfileCounselorId);
+    resetForm();
+    if (cObj && cObj.id !== '__unassigned__' && getEl('f_counselor')) {
+      getEl('f_counselor').value = cObj.name;
+      SafeStorage.set('gilna_counselor_v10', cObj.name);
+      updateLiveVars();
+    }
+    switchTab('script');
+    toast(cObj ? `فرم ثبت دانش‌آموز برای «${cObj.name}» آماده شد` : 'فرم جدید آماده شد');
+  });
+
+  getEl('counselorForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = (getEl('c_name')?.value || '').trim();
+    if (!name) { toast('نام مشاور را وارد کنید'); return; }
+    const editId = getEl('c_edit_id')?.value || '';
+    const record = {
+      id: editId || ('c-' + Date.now()),
+      name,
+      role: getEl('c_role')?.value || 'مشاور تخصصی',
+      phone: (getEl('c_phone')?.value || '').trim(),
+      phone2: (getEl('c_phone2')?.value || '').trim(),
+      emergency: (getEl('c_emergency')?.value || '').trim(),
+      specialty: (getEl('c_specialty')?.value || '').trim(),
+      email: (getEl('c_email')?.value || '').trim(),
+      active: (getEl('c_active')?.value || 'true') === 'true'
+    };
+    if (editId) {
+      const idx = counselors.findIndex(x => x.id === editId);
+      const oldName = idx >= 0 ? counselors[idx].name : '';
+      if (idx >= 0) counselors[idx] = record;
+      if (oldName && oldName !== name) {
+        leads.forEach(l => { if ((l.counselor || '').trim() === oldName) l.counselor = name; });
+        saveLeads();
+      }
+    } else {
+      counselors.push(record);
+    }
+    saveCounselors();
+    closeModal('counselorModal');
+    renderAdminPanel();
+    if (selectedProfileCounselorId === record.id) {
+      openCounselorProfile(record.id, record.name);
+    }
+    toast('اطلاعات مشاور ذخیره شد');
+  });
+
+  document.addEventListener('click', (e) => {
+    const profBtn = e.target.closest('[data-open-counselor-profile]');
+    if (profBtn) {
+      openCounselorProfile(profBtn.dataset.openCounselorProfile, profBtn.dataset.counselorName || '');
+      return;
+    }
+    const editCBtn = e.target.closest('[data-edit-counselor]');
+    if (editCBtn) {
+      openCounselorModal(editCBtn.dataset.editCounselor);
+      return;
+    }
+    const delCBtn = e.target.closest('[data-delete-counselor]');
+    if (delCBtn) {
+      const cid = delCBtn.dataset.deleteCounselor;
+      const target = counselors.find(x => x.id === cid);
+      if (target) {
+        counselors = counselors.filter(x => x.id !== cid);
+        saveCounselors();
+        deleteCounselorFromSupabase(cid);
+        renderAdminPanel();
+        toast(`مشاور «${target.name}» از لیست حذف شد`);
+      }
+      return;
+    }
+    const jumpStatusBtn = e.target.closest('[data-jump-crm-status]');
+    if (jumpStatusBtn) {
+      const st = jumpStatusBtn.dataset.jumpCrmStatus;
+      switchTab('crm');
+      if (getEl('filterStatus')) getEl('filterStatus').value = st;
+      renderCRM();
+      return;
+    }
+  });
+
+  document.addEventListener('change', (e) => {
+    const pStatusSel = e.target.closest('[data-profile-quick-status]');
+    if (pStatusSel) {
+      const lid = pStatusSel.dataset.profileQuickStatus;
+      const l = leads.find(x => x.id === lid);
+      if (l) {
+        l.status = pStatusSel.value;
+        saveLeads();
+        if (selectedProfileCounselorId) {
+          openCounselorProfile(selectedProfileCounselorId, l.counselor || '');
+        }
+        toast(`وضعیت «${l.name}» به «${l.status}» تغییر کرد`);
+      }
+    }
+  });
+
+  getEl('filterCounselor')?.addEventListener('change', renderCRM);
+
+  /* رویدادهای اسکریپت مشاور تخصصی */
+  getEl('cs_lead_select')?.addEventListener('change', updateSpecialistVars);
+  getEl('cs_specialist_name')?.addEventListener('input', updateSpecialistVars);
+
+  getEl('btnSaveCounselorSession')?.addEventListener('click', () => {
+    const leadId = getEl('cs_lead_select')?.value || '';
+    if (!leadId) { toast('ابتدا یک دانش‌آموز را از لیست بالا انتخاب کنید'); return; }
+    const l = leads.find(x => x.id === leadId);
+    if (!l) return;
+
+    const spName = (getEl('cs_specialist_name')?.value || '').trim();
+    const hours = (getEl('cs_study_hours')?.value || '').trim();
+    const level = (getEl('cs_academic_level')?.value || '').trim();
+    const rep = (getEl('cs_session_report')?.value || '').trim();
+    const newSt = getEl('cs_final_status')?.value || l.status;
+
+    const reportLines = [
+      spName ? `مشاور تخصصی: ${spName}` : '',
+      hours ? `مطالعه/تست: ${hours}` : '',
+      level ? `سطح درسی: ${level}` : '',
+      rep ? `گزارش جلسه: ${rep}` : ''
+    ].filter(Boolean).join(' | ');
+
+    if (reportLines) {
+      l.expertNote = l.expertNote ? `${l.expertNote}
+[جلسه مشاوره تخصصی]: ${reportLines}` : `[جلسه مشاوره تخصصی]: ${reportLines}`;
+    }
+    l.status = newSt;
+    saveLeads();
+    syncLeadToSupabase(l);
+    updateSpecialistVars();
+    renderAdminPanel();
+    toast(`گزارش مشاوره تخصصی «${l.name}» ذخیره شد`);
+  });
+
+  getEl('btnCopySql')?.addEventListener('click', () => {
+    const txt = getEl('supabaseSqlCode')?.textContent || '';
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.top = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove();
+      toast('کد SQL سوپابیس کپی شد');
+    } catch (e) {}
+  });
+
   /* راه‌اندازی اولیه */
   updateTimeUI();
   initSavedFonts();
+  renderAdminPanel();
 });
 </script>
 
@@ -3256,12 +4621,17 @@ document.addEventListener('DOMContentLoaded', function () {
     const showApp = () => {
       auroraGate.classList.add('is-hidden');
       setTimeout(() => { auroraGate.style.display = 'none'; }, 450);
+      if (typeof renderAdminPanel === 'function') renderAdminPanel();
+      window.__sessionActive = true;
+      if (typeof window.gilnaAfterLogin === 'function') window.gilnaAfterLogin();
     };
 
     const showGate = () => {
       auroraGate.style.display = 'flex';
       auroraGate.classList.remove('is-hidden');
       if (passInput) passInput.value = '';
+      window.__sessionActive = false;
+      if (typeof window.gilnaOnLogout === 'function') window.gilnaOnLogout();
     };
 
     const showError = (msg) => {
