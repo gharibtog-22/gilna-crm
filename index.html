@@ -1472,6 +1472,7 @@ form,.card,.qa-block,.field,.time-box,.time-grid-ltr,.stepper{
       <button type="button" data-tab="counselor_script"><svg class="ico3d ico3d-nav"><use href="#i-grad"/></svg>اسکریپت مشاوره</button>
       <button type="button" data-tab="crm"><svg class="ico3d ico3d-nav"><use href="#i-dash"/></svg>داشبورد CRM</button>
       <button type="button" data-tab="schedule"><svg class="ico3d ico3d-nav"><use href="#i-cal"/></svg>برنامه روزانه</button>
+      <button type="button" data-tab="profile"><svg class="ico3d ico3d-nav"><use href="#i-user"/></svg>پروفایل من</button>
       <button type="button" data-tab="backup"><svg class="ico3d ico3d-nav"><use href="#i-gear"/></svg>فونت و بکاپ</button>
     </nav>
 
@@ -1493,27 +1494,11 @@ form,.card,.qa-block,.field,.time-box,.time-grid-ltr,.stepper{
        ====================================================================== -->
   <section id="tab-admin" class="tab-pane active">
     <div class="card" style="margin-bottom:16px">
-      <div style="font-size:16px;font-weight:700;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <svg class="ico3d ico3d-head"><use href="#i-file"/></svg>لاگ فعالیت‌ها (ورود، ثبت و ویرایش پرونده‌ها و مشاوران، حذف)
+      <div style="font-size:16px;font-weight:700;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <svg class="ico3d ico3d-head"><use href="#i-file"/></svg>لاگ فعالیت‌ها
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-        <input id="adminLogsSearch" placeholder="جستجو در لاگ‌ها..." style="min-height:40px;padding:6px 12px;border-radius:10px;background:var(--input);border:1px solid var(--border);font-size:13px;flex:1;min-width:200px">
-        <button type="button" class="btn-secondary" id="btnRefreshLogs">به‌روزرسانی لاگ‌ها</button>
-      </div>
-      <div class="neon-3d-table-wrap">
-        <table class="neon-3d-table">
-          <thead>
-            <tr>
-              <th>زمان</th>
-              <th>کاربر</th>
-              <th>عملیات</th>
-              <th>بخش</th>
-              <th>جزئیات</th>
-            </tr>
-          </thead>
-          <tbody id="adminLogsTableBody"></tbody>
-        </table>
-      </div>
+      <p style="font-size:13px;color:var(--muted);margin-top:0">ورود، ثبت، ویرایش، ارجاع و حذف پرونده‌ها و مشاوران همه کاربران را ببینید.</p>
+      <button type="button" class="btn-primary" id="btnOpenLogs">مشاهده لاگ‌ها</button>
     </div>
 
     <div class="card">
@@ -2499,6 +2484,14 @@ grant usage, select on sequence public.crm_logs_id_seq to authenticated;
   <!-- ======================================================================
        تب ۴: مدیر فونت اختصاصی آفلاین (IndexedDB) + خروجی اکسل و بکاپ
        ====================================================================== -->
+  <section id="tab-profile" class="tab-pane">
+    <div class="card">
+      <div style="font-size:16px;font-weight:700;color:var(--accent);margin-bottom:12px;display:flex;align-items:center;gap:8px">
+        <svg class="ico3d ico3d-head"><use href="#i-user"/></svg>پروفایل من
+      </div>
+      <div id="profileBody"></div>
+    </div>
+  </section>
   <section id="tab-backup" class="tab-pane">
     <div class="card">
       <div class="stage-head">
@@ -2650,6 +2643,25 @@ grant usage, select on sequence public.crm_logs_id_seq to authenticated;
   </div>
 </div>
 
+<!-- پنجره تمام‌صفحه لاگ‌ها -->
+<div class="modal-backdrop" id="logsModal" style="padding:0">
+  <div class="modal-box" style="width:100vw;max-width:100vw;height:100vh;max-height:100vh;border-radius:0;overflow:auto;padding:16px">
+    <div class="modal-head">
+      <span class="modal-title"><svg class="ico3d"><use href="#i-file"/></svg>لاگ فعالیت‌های همه کاربران</span>
+      <button type="button" class="tool-chip" data-close-modal="logsModal"><svg class="ico3d ico3d-sm"><use href="#i-close"/></svg></button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+      <input id="adminLogsSearch" placeholder="جستجو در لاگ‌ها..." style="min-height:40px;padding:6px 12px;border-radius:10px;background:var(--input);border:1px solid var(--border);font-size:13px;flex:1;min-width:200px">
+      <button type="button" class="btn-secondary" id="btnRefreshLogs">به‌روزرسانی</button>
+    </div>
+    <div class="neon-3d-table-wrap">
+      <table class="neon-3d-table">
+        <thead><tr><th>زمان</th><th>کاربر</th><th>عملیات</th><th>بخش</th><th>جزئیات</th></tr></thead>
+        <tbody id="adminLogsTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
 <!-- مودال تأیید حذف -->
 <div class="modal-backdrop" id="confirmModal">
   <div class="modal-box" style="max-width:400px">
@@ -2894,10 +2906,10 @@ document.addEventListener('DOMContentLoaded', function () {
   let adminLastSync = '';
   /* تب‌های مجاز هر نقش (اولین مورد = تب شروع) */
   const ROLE_TABS = {
-    admin: ['admin', 'script', 'counselor_script', 'crm', 'schedule', 'backup'],
-    sales: ['script'],
-    consultant_sales: ['counselor_script', 'script'],
-    specialist: ['counselor_script', 'crm', 'schedule']
+    admin: ['admin', 'script', 'counselor_script', 'crm', 'schedule', 'profile', 'backup'],
+    sales: ['script', 'profile'],
+    consultant_sales: ['counselor_script', 'script', 'profile'],
+    specialist: ['counselor_script', 'crm', 'schedule', 'profile']
   };
 
   async function syncLeadToSupabase(lead) {
@@ -3777,6 +3789,27 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   applyTheme(SafeStorage.get('gilna_theme', 'frost'));
 
+  function renderProfile() {
+    const box = getEl('profileBody');
+    if (!box) return;
+    const email = (window.__userEmail || '').toLowerCase();
+    const labels = { admin: 'مدیر کل (Admin)', sales: 'کارشناس فروش', consultant_sales: 'مشاور و کارشناس فروش', specialist: 'مشاور تخصصی' };
+    const me = counselors.find(c => (c.email || '').trim().toLowerCase() === email);
+    const assigned = leads.filter(l => (l.specialistEmail || '').toLowerCase() === email).length;
+    const row = (k, v) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">${k}</span><b dir="ltr">${escHtml(v || '-')}</b></div>`;
+    box.innerHTML = row('ایمیل ورود', email)
+      + row('نقش در سامانه', labels[window.__role] || window.__role)
+      + row('نام در فهرست مشاوران', me ? me.name : 'برای این ایمیل ثبت نشده')
+      + row('رشته / حوزه تخصصی', me ? me.specialty : '')
+      + row('شماره تماس', me ? me.phone : '')
+      + row('شماره دوم', me ? me.phone2 : '')
+      + row('شماره اضطراری', me ? me.emergency : '')
+      + row('تعداد پرونده‌های ثبت‌شده توسط من', String(leads.length))
+      + row('دانش‌آموزان ارجاع‌شده به من', String(assigned));
+  }
+
+  getEl('btnOpenLogs')?.addEventListener('click', () => { openModal('logsModal'); renderAdminLogs(); });
+
   function switchTab(tab) {
     const allowedTabs = ROLE_TABS[window.__role] || ROLE_TABS.sales;
     if (!allowedTabs.includes(tab)) return;
@@ -3793,6 +3826,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (tab === 'crm') renderCRM();
     if (tab === 'schedule') renderSchedule();
     if (tab === 'backup') renderFontManagerUI();
+    if (tab === 'profile') renderProfile();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
