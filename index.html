@@ -3412,7 +3412,7 @@ document.addEventListener('DOMContentLoaded', function () {
               ${renderCallLink(l.phone, 'دانش‌آموز', 'student-call')}
               ${renderCallLink(l.supporterPhone, 'حامی', 'supporter-call')}
               <button type="button" class="tool-chip" data-action="output" data-id="${escHtml(l.id)}" title="مشاهده پرونده">${I3D.file}</button>
-              ${window.__isAdmin ? '' : `<button type="button" class="tool-chip" data-action="edit" data-id="${escHtml(l.id)}" title="ویرایش">${I3D.pen}</button>`}
+              <button type="button" class="tool-chip" data-action="edit" data-id="${escHtml(l.id)}" title="ویرایش">${I3D.pen}</button>
             </div>
           </td>
         </tr>
@@ -3461,11 +3461,13 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function assignOptionsHtml(l) {
-    const opts = counselors.filter(c => c.email && c.active !== false);
+    const opts = counselors.filter(c => c.active !== false && c.name);
+    const cur = (l.specialistEmail || '').toLowerCase();
     return '<option value="">ارجاع به مشاور...</option>' + opts.map(c => {
-      const em = c.email.trim().toLowerCase();
-      const sel = (l.specialistEmail || '').toLowerCase() === em ? ' selected' : '';
-      return `<option value="${escHtml(em)}" data-name="${escHtml(c.name)}"${sel}>${escHtml(c.name)}</option>`;
+      const em = (c.email || '').trim().toLowerCase();
+      const sel = em && em === cur ? ' selected' : '';
+      const label = em ? c.name : `${c.name} (ایمیل ثبت نشده)`;
+      return `<option value="${escHtml(em)}" data-name="${escHtml(c.name)}"${em ? '' : ' disabled'}${sel}>${escHtml(label)}</option>`;
     }).join('');
   }
 
@@ -3492,7 +3494,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!sel || !sel.matches || !sel.matches('[data-assign-lead]')) return;
     if (!window.__isAdmin) { toast('فقط ادمین می‌تواند ارجاع دهد'); return; }
     const email = sel.value;
-    if (!email) return;
+    if (!email) { toast('این مشاور ایمیل ندارد؛ ابتدا ایمیل او را در فرم مشاور ثبت کنید'); return; }
     const opt = sel.options[sel.selectedIndex];
     assignLead(sel.dataset.assignLead, email, opt?.dataset.name || email);
   });
@@ -3940,8 +3942,14 @@ document.addEventListener('DOMContentLoaded', function () {
     toast('فرم برای فایل جدید آماده شد');
   }
 
+  function stripMeta(o) {
+    const r = {};
+    Object.keys(o || {}).forEach(k => { if (!k.startsWith('_')) r[k] = o[k]; });
+    return r;
+  }
+
   function editLeadById(id) {
-    const l = leads.find(x => x.id === id);
+    const l = leads.find(x => x.id === id) || allLeads.find(x => x.id === id);
     if (!l) return;
     if (getEl('editId')) getEl('editId').value = l.id;
     const map = {
@@ -4379,8 +4387,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const phone = (getEl('f_phone')?.value || '').trim();
     if (!name) { toast('نام دانش‌آموز را وارد کنید'); getEl('f_name')?.focus(); return; }
     const id = (getEl('editId')?.value || '') || ('id-' + Date.now());
-    const existing = leads.find(x => x.id === id);
+    const existing = leads.find(x => x.id === id) || allLeads.find(x => x.id === id);
     const lead = {
+      ...stripMeta(existing || {}),
       id, name, phone,
       location: (getEl('f_location')?.value || '').trim(),
       grade: getEl('f_grade')?.value || '',
@@ -4417,9 +4426,13 @@ document.addEventListener('DOMContentLoaded', function () {
       date: existing ? existing.date : getTodayJalali()
     };
     const idx = leads.findIndex(x => x.id === id);
-    if (idx >= 0) leads[idx] = lead; else leads.unshift(lead);
+    const aIdx = allLeads.findIndex(x => x.id === id);
+    if (idx >= 0) leads[idx] = lead;
+    else if (aIdx < 0) leads.unshift(lead);
+    if (aIdx >= 0) allLeads[aIdx] = { ...allLeads[aIdx], ...lead };
     saveLeads();
     syncLeadToSupabase(lead);
+    if (window.__isAdmin) refreshAdminData().then(renderAdminPanel);
     if (getEl('editId')) getEl('editId').value = '';
     openOutputModal(lead);
     toast('فایل با موفقیت در سامانه ثبت شد');
