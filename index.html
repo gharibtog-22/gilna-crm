@@ -2328,17 +2328,6 @@ grant usage, select on sequence public.crm_logs_id_seq to authenticated;
         </div>
       </div>
 
-      <div id="csAssignBox" class="counselor-bar" style="display:none">
-        <div class="field" style="flex:1;min-width:220px">
-          <label><svg class="ico3d ico3d-sm"><use href="#i-user"/></svg>ارجاع این دانش‌آموز به مشاور تخصصی (فقط ادمین)</label>
-          <select id="cs_assign_select">
-            <option value="">-- انتخاب مشاور --</option>
-          </select>
-        </div>
-        <div class="field" style="flex:0 0 auto;align-self:flex-end">
-          <button type="button" class="btn-primary" id="btnAssignLead"><svg class="ico3d ico3d-sm"><use href="#i-save"/></svg>ثبت ارجاع</button>
-        </div>
-      </div>
 
       <div id="cs_student_snapshot" class="font-preview-box" style="margin-bottom:14px">
         <div style="font-size:13px;color:var(--muted)">یک دانش‌آموز را از لیست بالا انتخاب کنید تا هدف، تیپ شخصیتی (جنگل/کویر) و باگ اصلی ثبت‌شده توسط کارشناس فروش در متن اسکریپت جایگذاری شود.</div>
@@ -3466,44 +3455,46 @@ document.addEventListener('DOMContentLoaded', function () {
     const visible = window.__isAdmin ? leads : leads.filter(l => (l.specialistEmail || '').toLowerCase() === myEmail);
     sel.innerHTML = '<option value="">-- انتخاب دانش‌آموز جهت اجرای جلسه مشاوره --</option>' +
       visible.map(l => `<option value="${escHtml(l.id)}">${escHtml(l.name)} (${escHtml(l.grade || '-')} ${escHtml(l.major || '')}) — ${escHtml(l.status)}${window.__isAdmin && l.specialistName ? ' → ' + escHtml(l.specialistName) : ''}</option>`).join('');
-    const box = getEl('csAssignBox');
-    if (box) box.style.display = window.__isAdmin ? '' : 'none';
-    if (window.__isAdmin) populateAssignSelect();
+
     if (prev && leads.some(l => l.id === prev)) sel.value = prev;
     updateSpecialistVars();
   }
 
-  function populateAssignSelect() {
-    const sel = getEl('cs_assign_select');
-    if (!sel) return;
-    const prev = sel.value;
+  function assignOptionsHtml(l) {
     const opts = counselors.filter(c => c.email && c.active !== false);
-    sel.innerHTML = '<option value="">-- انتخاب مشاور --</option>' +
-      opts.map(c => `<option value="${escHtml(c.email.trim().toLowerCase())}" data-name="${escHtml(c.name)}">${escHtml(c.name)} (${escHtml(c.email)})</option>`).join('');
-    if (prev) sel.value = prev;
+    return '<option value="">ارجاع به مشاور...</option>' + opts.map(c => {
+      const em = c.email.trim().toLowerCase();
+      const sel = (l.specialistEmail || '').toLowerCase() === em ? ' selected' : '';
+      return `<option value="${escHtml(em)}" data-name="${escHtml(c.name)}"${sel}>${escHtml(c.name)}</option>`;
+    }).join('');
   }
 
-  getEl('btnAssignLead')?.addEventListener('click', async () => {
-    const leadId = getEl('cs_lead_select')?.value || '';
-    const sel = getEl('cs_assign_select');
-    const email = sel?.value || '';
-    if (!window.__isAdmin) { toast('فقط ادمین می‌تواند ارجاع دهد'); return; }
-    if (!leadId) { toast('ابتدا یک دانش‌آموز را انتخاب کنید'); return; }
-    if (!email) { toast('ابتدا یک مشاور را انتخاب کنید'); return; }
-    const l = leads.find(x => x.id === leadId);
+  async function assignLead(leadId, email, name) {
+    const l = leads.find(x => String(x.id) === String(leadId));
     if (!l) return;
-    const opt = sel.options[sel.selectedIndex];
     l.specialistEmail = email;
-    l.specialistName = opt?.dataset.name || email;
+    l.specialistName = name || email;
     l.status = 'منتقل‌شده به مشاور تخصصی';
     saveLeads();
-    const { error } = await supabaseClient.from('leads')
-      .upsert({ id: String(l.id), data: l, updated_at: new Date().toISOString() });
-    if (error) { console.error('Assign error:', error); toast('ارجاع روی سرور ثبت نشد'); return; }
+    try {
+      const { error } = await supabaseClient.from('leads')
+        .upsert({ id: String(l.id), data: l, updated_at: new Date().toISOString() });
+      if (error) { console.error('Assign error:', error); toast('ارجاع روی سرور ثبت نشد'); return; }
+    } catch (err) { console.error('Assign network error:', err); toast('ارجاع روی سرور ثبت نشد'); return; }
     logActivity('ارجاع', 'پرونده دانش‌آموز', `${l.name} ← ${l.specialistName}`);
     renderCRM();
     populateSpecialistLeadSelect();
-    toast(`ارجاع به «${l.specialistName}» ثبت شد`);
+    toast(`«${l.name}» به «${l.specialistName}» ارجاع شد`);
+  }
+
+  document.addEventListener('change', (e) => {
+    const sel = e.target;
+    if (!sel || !sel.matches || !sel.matches('[data-assign-lead]')) return;
+    if (!window.__isAdmin) { toast('فقط ادمین می‌تواند ارجاع دهد'); return; }
+    const email = sel.value;
+    if (!email) return;
+    const opt = sel.options[sel.selectedIndex];
+    assignLead(sel.dataset.assignLead, email, opt?.dataset.name || email);
   });
 
   function updateSpecialistVars() {
@@ -4059,6 +4050,9 @@ document.addEventListener('DOMContentLoaded', function () {
           </div>
 
           <select class="quick-status-sel" data-quick-status="${escHtml(l.id)}">${statusOpts}</select>
+          ${window.__isAdmin
+            ? `<select class="quick-status-sel" data-assign-lead="${escHtml(l.id)}">${assignOptionsHtml(l)}</select>`
+            : (l.specialistName ? `<div class="lead-meta"><span class="meta-item">مشاور ارجاع‌شده: ${escHtml(l.specialistName)}</span></div>` : '')}
 
           <div class="lead-calls-row">
             ${renderCallLink(l.phone, 'تماس با دانش‌آموز', 'student-call')}
