@@ -1076,7 +1076,7 @@ form,.card,.qa-block,.field,.time-box,.time-grid-ltr,.stepper{
 
 /* نوار ناوبری ۶ تبه اندروید و دسکتاپ */
 .bottom-nav{
-  grid-template-columns:repeat(7,1fr)!important;
+  grid-template-columns:repeat(6,1fr)!important;
   padding:5px 3px calc(5px + env(safe-area-inset-bottom))!important;
 }
 .bottom-nav button{
@@ -1472,7 +1472,6 @@ form,.card,.qa-block,.field,.time-box,.time-grid-ltr,.stepper{
       <button type="button" data-tab="counselor_script"><svg class="ico3d ico3d-nav"><use href="#i-grad"/></svg>اسکریپت مشاوره</button>
       <button type="button" data-tab="crm"><svg class="ico3d ico3d-nav"><use href="#i-dash"/></svg>داشبورد CRM</button>
       <button type="button" data-tab="schedule"><svg class="ico3d ico3d-nav"><use href="#i-cal"/></svg>برنامه روزانه</button>
-      <button type="button" data-tab="profile"><svg class="ico3d ico3d-nav"><use href="#i-user"/></svg>پروفایل من</button>
       <button type="button" data-tab="backup"><svg class="ico3d ico3d-nav"><use href="#i-gear"/></svg>فونت و بکاپ</button>
     </nav>
 
@@ -1493,159 +1492,6 @@ form,.card,.qa-block,.field,.time-box,.time-grid-ltr,.stepper{
        تب ۰: پنل مدیریتی ادمین (آمار سه‌بعدی نئونی + لیست مشاوران + پروفایل اختصاصی)
        ====================================================================== -->
   <section id="tab-admin" class="tab-pane active">
-    <div class="card" style="margin-bottom:16px">
-      <div style="font-size:16px;font-weight:700;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <svg class="ico3d ico3d-head"><use href="#i-file"/></svg>لاگ فعالیت‌ها
-      </div>
-      <p style="font-size:13px;color:var(--muted);margin-top:0">ورود، ثبت، ویرایش، ارجاع و حذف پرونده‌ها و مشاوران همه کاربران را ببینید.</p>
-      <button type="button" class="btn-primary" id="btnOpenLogs">مشاهده لاگ‌ها</button>
-    </div>
-
-    <div class="card">
-      <div style="font-size:16px;font-weight:700;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:8px">
-        <svg class="ico3d ico3d-head"><use href="#i-shield"/></svg>کد SQL ساخت جداول پنل مدیریت و نقش‌ها در Supabase
-      </div>
-      <p style="font-size:13px;color:var(--muted);margin-top:0">
-        پرونده‌ها هم روی مرورگر و هم در Supabase ذخیره می‌شوند. هر مشاور فقط پرونده‌های خودش را می‌بیند و مدیر کل همه را می‌بیند. کد زیر را یک‌بار در بخش SQL Editor اجرا کنید (ایمیل ادمین را در خط آخر بنویسید):
-      </p>
-      <pre class="output-pre" id="supabaseSqlCode" dir="ltr" style="font-size:12px;max-height:200px">-- ============================================================
--- راه‌اندازی دسترسی: هر مشاور فقط پرونده‌های خودش، ادمین همه را می‌بیند
--- این فایل را یک‌بار در Supabase &gt; SQL Editor اجرا کنید.
--- ============================================================
-
--- ۱) جدول ادمین‌ها
-create table if not exists public.admins (
-  user_id uuid primary key references auth.users(id) on delete cascade
-);
-alter table public.admins enable row level security;
-
--- ۲) ستون مالک پرونده (برای ردیف‌های جدید خودکار پر می‌شود)
-alter table public.leads add column if not exists user_id uuid default auth.uid();
-
--- ۳) تابع تشخیص ادمین
-create or replace function public.is_admin()
-returns boolean
-language sql stable security definer
-set search_path = public
-as $$
-  select exists (select 1 from public.admins where user_id = auth.uid());
-$$;
-
--- ۴) تابع لیست کاربران (فقط برای ادمین) تا ایمیل هر مشاور در آمار دیده شود
-create or replace function public.admin_list_users()
-returns table (id uuid, email text)
-language plpgsql stable security definer
-set search_path = public, auth
-as $$
-begin
-  if not public.is_admin() then
-    raise exception 'forbidden';
-  end if;
-  return query select u.id, u.email::text from auth.users u;
-end;
-$$;
-revoke all on function public.admin_list_users() from public, anon;
-grant execute on function public.admin_list_users() to authenticated;
-grant execute on function public.is_admin() to authenticated;
-
--- ۵) دسترسی‌ها
-grant select, insert, update, delete on public.leads to authenticated;
-grant select on public.admins to authenticated;
-
--- ۶) سیاست‌های جدول admins
-drop policy if exists "admins_self" on public.admins;
-create policy "admins_self" on public.admins for select to authenticated
-  using (user_id = auth.uid());
-
--- ۷) سیاست‌های جدول leads (جایگزین سیاست‌های قبلی)
-alter table public.leads enable row level security;
-drop policy if exists "leads_select" on public.leads;
-drop policy if exists "leads_insert" on public.leads;
-drop policy if exists "leads_update" on public.leads;
-drop policy if exists "leads_delete" on public.leads;
-
-create policy "leads_select" on public.leads for select to authenticated
-  using (user_id = auth.uid() or public.is_admin());
-create policy "leads_insert" on public.leads for insert to authenticated
-  with check (user_id = auth.uid());
-create policy "leads_update" on public.leads for update to authenticated
-  using (user_id = auth.uid()) with check (user_id = auth.uid());
-create policy "leads_delete" on public.leads for delete to authenticated
-  using (user_id = auth.uid());
-
--- ۸) پرونده‌های تستیِ قبلی که مالک ندارند را به یک کاربر بدهید (اختیاری):
--- update public.leads set user_id = (select id from auth.users where email = 'counselor@example.com') where user_id is null;
-
--- ۸.۵) نقش هر کاربر: specialist، sales یا consultant_sales (کاربری که نقش ندارد = sales)
-create table if not exists public.crm_user_roles (
-  user_id uuid primary key references auth.users(id) on delete cascade,
-  role text not null check (role in ('specialist', 'sales', 'consultant_sales'))
-);
-alter table public.crm_user_roles enable row level security;
-drop policy if exists "roles_self" on public.crm_user_roles;
-create policy "roles_self" on public.crm_user_roles for select to authenticated
-  using (user_id = auth.uid());
-
-create or replace function public.my_role()
-returns text
-language plpgsql stable security definer
-set search_path = public
-as $$
-begin
-  if public.is_admin() then return 'admin'; end if;
-  return coalesce((select role from public.crm_user_roles where user_id = auth.uid()), 'sales');
-end;
-$$;
-grant execute on function public.my_role() to authenticated;
-
--- ۸.۶) جدول مشاوران (فقط ادمین می‌تواند تغییر دهد)
-create table if not exists public.crm_counselors (
-  id text primary key,
-  name text not null,
-  role text,
-  phone text,
-  phone2 text,
-  emergency text,
-  specialty text,
-  email text,
-  active boolean default true,
-  updated_at timestamptz default now()
-);
-alter table public.crm_counselors enable row level security;
-drop policy if exists "counselors_select" on public.crm_counselors;
-drop policy if exists "counselors_write" on public.crm_counselors;
-create policy "counselors_select" on public.crm_counselors for select to authenticated
-  using (public.is_admin());
-create policy "counselors_write" on public.crm_counselors for all to authenticated
-  using (public.is_admin()) with check (public.is_admin());
-grant select, insert, update, delete on public.crm_counselors to authenticated;
-
--- ۸.۷) جدول لاگ فعالیت‌ها
-create table if not exists public.crm_logs (
-  id bigint generated always as identity primary key,
-  created_at timestamptz not null default now(),
-  user_id uuid default auth.uid(),
-  user_email text default (auth.jwt() ->> 'email'),
-  action text,
-  entity text,
-  details text
-);
-alter table public.crm_logs enable row level security;
-drop policy if exists "logs_insert" on public.crm_logs;
-drop policy if exists "logs_select" on public.crm_logs;
-create policy "logs_insert" on public.crm_logs for insert to authenticated
-  with check (user_id = auth.uid());
-create policy "logs_select" on public.crm_logs for select to authenticated
-  using (public.is_admin());
-grant select, insert on public.crm_logs to authenticated;
-grant usage, select on sequence public.crm_logs_id_seq to authenticated;
-
--- ۹) تعریف ادمین: ایمیل خودتان را بنویسید و این خط را اجرا کنید
--- insert into public.admins (user_id) select id from auth.users where email = 'ADMIN_EMAIL_HERE' on conflict do nothing;
-</pre>
-      <button type="button" class="btn-secondary" id="btnCopySql"><svg class="ico3d ico3d-sm"><use href="#i-copy"/></svg>کپی کد SQL سوپابیس</button>
-    </div>
-
     <!-- نوار وضعیت ادمین و دسترسی سریع به تمام پنل‌ها -->
     <div class="admin-role-banner">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -2313,7 +2159,6 @@ grant usage, select on sequence public.crm_logs_id_seq to authenticated;
         </div>
       </div>
 
-
       <div id="cs_student_snapshot" class="font-preview-box" style="margin-bottom:14px">
         <div style="font-size:13px;color:var(--muted)">یک دانش‌آموز را از لیست بالا انتخاب کنید تا هدف، تیپ شخصیتی (جنگل/کویر) و باگ اصلی ثبت‌شده توسط کارشناس فروش در متن اسکریپت جایگذاری شود.</div>
       </div>
@@ -2429,7 +2274,7 @@ grant usage, select on sequence public.crm_logs_id_seq to authenticated;
         <thead>
           <tr>
             <th>نام و فامیل</th>
-            <th>ارجاع به مشاور</th>
+            <th>مشاور ثبت‌کننده</th>
             <th>پایه و رشته</th>
             <th>زمان جلسه</th>
             <th>یادآوری</th>
@@ -2468,6 +2313,7 @@ grant usage, select on sequence public.crm_logs_id_seq to authenticated;
             <tr>
               <th>نام و نام خانوادگی</th>
               <th>روز و ساعت مشاوره</th>
+              <th>مشاور</th>
               <th>پایه و رشته</th>
               <th>شماره تماس دانش‌آموز</th>
               <th>تماس مستقیم</th>
@@ -2484,14 +2330,6 @@ grant usage, select on sequence public.crm_logs_id_seq to authenticated;
   <!-- ======================================================================
        تب ۴: مدیر فونت اختصاصی آفلاین (IndexedDB) + خروجی اکسل و بکاپ
        ====================================================================== -->
-  <section id="tab-profile" class="tab-pane">
-    <div class="card">
-      <div style="font-size:16px;font-weight:700;color:var(--accent);margin-bottom:12px;display:flex;align-items:center;gap:8px">
-        <svg class="ico3d ico3d-head"><use href="#i-user"/></svg>پروفایل من
-      </div>
-      <div id="profileBody"></div>
-    </div>
-  </section>
   <section id="tab-backup" class="tab-pane">
     <div class="card">
       <div class="stage-head">
@@ -2569,6 +2407,86 @@ grant usage, select on sequence public.crm_logs_id_seq to authenticated;
     </div>
   </section>
 
+    <div class="card">
+      <div style="font-size:16px;font-weight:700;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:8px">
+        <svg class="ico3d ico3d-head"><use href="#i-shield"/></svg>کد SQL ساخت جداول پنل مدیریت و نقش‌ها در Supabase
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-top:0">
+        پرونده‌ها هم روی مرورگر و هم در Supabase ذخیره می‌شوند. هر مشاور فقط پرونده‌های خودش را می‌بیند و مدیر کل همه را می‌بیند. کد زیر را یک‌بار در بخش SQL Editor اجرا کنید (ایمیل ادمین را در خط آخر بنویسید):
+      </p>
+      <pre class="output-pre" id="supabaseSqlCode" dir="ltr" style="font-size:12px;max-height:200px">-- ============================================================
+-- راه‌اندازی دسترسی: هر مشاور فقط پرونده‌های خودش، ادمین همه را می‌بیند
+-- این فایل را یک‌بار در Supabase &gt; SQL Editor اجرا کنید.
+-- ============================================================
+
+-- ۱) جدول ادمین‌ها
+create table if not exists public.admins (
+  user_id uuid primary key references auth.users(id) on delete cascade
+);
+alter table public.admins enable row level security;
+
+-- ۲) ستون مالک پرونده (برای ردیف‌های جدید خودکار پر می‌شود)
+alter table public.leads add column if not exists user_id uuid default auth.uid();
+
+-- ۳) تابع تشخیص ادمین
+create or replace function public.is_admin()
+returns boolean
+language sql stable security definer
+set search_path = public
+as $$
+  select exists (select 1 from public.admins where user_id = auth.uid());
+$$;
+
+-- ۴) تابع لیست کاربران (فقط برای ادمین) تا ایمیل هر مشاور در آمار دیده شود
+create or replace function public.admin_list_users()
+returns table (id uuid, email text)
+language plpgsql stable security definer
+set search_path = public, auth
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'forbidden';
+  end if;
+  return query select u.id, u.email::text from auth.users u;
+end;
+$$;
+revoke all on function public.admin_list_users() from public, anon;
+grant execute on function public.admin_list_users() to authenticated;
+grant execute on function public.is_admin() to authenticated;
+
+-- ۵) دسترسی‌ها
+grant select, insert, update, delete on public.leads to authenticated;
+grant select on public.admins to authenticated;
+
+-- ۶) سیاست‌های جدول admins
+drop policy if exists "admins_self" on public.admins;
+create policy "admins_self" on public.admins for select to authenticated
+  using (user_id = auth.uid());
+
+-- ۷) سیاست‌های جدول leads (جایگزین سیاست‌های قبلی)
+alter table public.leads enable row level security;
+drop policy if exists "leads_select" on public.leads;
+drop policy if exists "leads_insert" on public.leads;
+drop policy if exists "leads_update" on public.leads;
+drop policy if exists "leads_delete" on public.leads;
+
+create policy "leads_select" on public.leads for select to authenticated
+  using (user_id = auth.uid() or public.is_admin());
+create policy "leads_insert" on public.leads for insert to authenticated
+  with check (user_id = auth.uid());
+create policy "leads_update" on public.leads for update to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "leads_delete" on public.leads for delete to authenticated
+  using (user_id = auth.uid());
+
+-- ۸) پرونده‌های تستیِ قبلی که مالک ندارند را به یک کاربر بدهید (اختیاری):
+-- update public.leads set user_id = (select id from auth.users where email = 'counselor@example.com') where user_id is null;
+
+-- ۹) تعریف ادمین: ایمیل خودتان را بنویسید و این خط را اجرا کنید
+-- insert into public.admins (user_id) select id from auth.users where email = 'ADMIN_EMAIL_HERE' on conflict do nothing;
+</pre>
+      <button type="button" class="btn-secondary" id="btnCopySql"><svg class="ico3d ico3d-sm"><use href="#i-copy"/></svg>کپی کد SQL سوپابیس</button>
+    </div>
 
 </main>
 <!-- دکمه شناور بهانه‌های رایج -->
@@ -2584,7 +2502,6 @@ grant usage, select on sequence public.crm_logs_id_seq to authenticated;
   <button type="button" data-tab="counselor_script"><svg class="ico3d ico3d-nav"><use href="#i-grad"/></svg><span>مشاوره</span></button>
   <button type="button" data-tab="crm"><svg class="ico3d ico3d-nav"><use href="#i-dash"/></svg><span>داشبورد</span></button>
   <button type="button" data-tab="schedule"><svg class="ico3d ico3d-nav"><use href="#i-cal"/></svg><span>برنامه</span></button>
-  <button type="button" data-tab="profile"><svg class="ico3d ico3d-nav"><use href="#i-user"/></svg><span>پروفایل</span></button>
   <button type="button" data-tab="backup"><svg class="ico3d ico3d-nav"><use href="#i-gear"/></svg><span>تنظیمات</span></button>
 </nav>
 <!-- مودال خروجی نهایی -->
@@ -2644,25 +2561,6 @@ grant usage, select on sequence public.crm_logs_id_seq to authenticated;
   </div>
 </div>
 
-<!-- پنجره تمام‌صفحه لاگ‌ها -->
-<div class="modal-backdrop" id="logsModal" style="padding:0">
-  <div class="modal-box" style="width:100vw;max-width:100vw;height:100vh;max-height:100vh;border-radius:0;overflow:auto;padding:16px">
-    <div class="modal-head">
-      <span class="modal-title"><svg class="ico3d"><use href="#i-file"/></svg>لاگ فعالیت‌های همه کاربران</span>
-      <button type="button" class="tool-chip" data-close-modal="logsModal"><svg class="ico3d ico3d-sm"><use href="#i-close"/></svg></button>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
-      <input id="adminLogsSearch" placeholder="جستجو در لاگ‌ها..." style="min-height:40px;padding:6px 12px;border-radius:10px;background:var(--input);border:1px solid var(--border);font-size:13px;flex:1;min-width:200px">
-      <button type="button" class="btn-secondary" id="btnRefreshLogs">به‌روزرسانی</button>
-    </div>
-    <div class="neon-3d-table-wrap">
-      <table class="neon-3d-table">
-        <thead><tr><th>زمان</th><th>کاربر</th><th>عملیات</th><th>بخش</th><th>جزئیات</th></tr></thead>
-        <tbody id="adminLogsTableBody"></tbody>
-      </table>
-    </div>
-  </div>
-</div>
 <!-- مودال تأیید حذف -->
 <div class="modal-backdrop" id="confirmModal">
   <div class="modal-box" style="max-width:400px">
@@ -2698,7 +2596,6 @@ grant usage, select on sequence public.crm_logs_id_seq to authenticated;
           <option value="مدیر کل (Admin)">مدیر کل (Admin)</option>
           <option value="مشاور تخصصی">مشاور تخصصی</option>
           <option value="کارشناس فروش">کارشناس فروش</option>
-          <option value="مشاور و کارشناس فروش">مشاور و کارشناس فروش</option>
         </select>
       </div>
       <div class="field-grid two-col" style="margin-bottom:10px">
@@ -2709,16 +2606,6 @@ grant usage, select on sequence public.crm_logs_id_seq to authenticated;
         <div class="field">
           <label>رشته / حوزه تخصصی</label>
           <input id="c_specialty" placeholder="تجربی / انسانی / ریاضی">
-        </div>
-      </div>
-      <div class="field-grid two-col" style="margin-bottom:10px">
-        <div class="field">
-          <label>شماره دوم</label>
-          <input id="c_phone2" type="tel" inputmode="numeric" placeholder="09xxxxxxxxx">
-        </div>
-        <div class="field">
-          <label>شماره اضطراری</label>
-          <input id="c_emergency" type="tel" inputmode="numeric" placeholder="09xxxxxxxxx">
         </div>
       </div>
       <div class="field" style="margin-bottom:10px">
@@ -2846,7 +2733,7 @@ document.addEventListener('DOMContentLoaded', function () {
      ========================================================================== */
   let schedHour = 17;
   let schedMin = 0;
-  let activeSchedDay = 'همه';
+  let activeSchedDay = todayWeekdayName();
   let crmViewMode = 'cards';
   let pendingDelete = null;
   let editingRemLeadId = null;
@@ -2907,10 +2794,9 @@ document.addEventListener('DOMContentLoaded', function () {
   let adminLastSync = '';
   /* تب‌های مجاز هر نقش (اولین مورد = تب شروع) */
   const ROLE_TABS = {
-    admin: ['admin', 'script', 'counselor_script', 'crm', 'schedule', 'profile', 'backup'],
-    sales: ['script', 'profile'],
-    consultant_sales: ['counselor_script', 'script', 'profile'],
-    specialist: ['counselor_script', 'crm', 'schedule', 'profile']
+    admin: ['admin', 'script', 'counselor_script', 'crm', 'schedule', 'backup'],
+    sales: ['script', 'crm', 'schedule'],
+    specialist: ['counselor_script', 'crm', 'schedule']
   };
 
   async function syncLeadToSupabase(lead) {
@@ -2918,8 +2804,8 @@ document.addEventListener('DOMContentLoaded', function () {
     try {
       const { error } = await supabaseClient.from('leads')
         .upsert({ id: String(lead.id), data: lead, updated_at: new Date().toISOString() });
-      if (error) { console.error('Supabase save error:', error); toast('⚠ ذخیره روی سرور انجام نشد: ' + error.message); }
-      else { console.log('Synced to Supabase:', lead.id); logActivity('ذخیره', 'پرونده دانش‌آموز', lead.name || lead.id); }
+      if (error) { console.error('Supabase save error:', error); toast('⚠ ذخیره روی سرور انجام نشد؛ دوباره وارد شوید'); }
+      else console.log('Synced to Supabase:', lead.id);
     } catch (err) { console.error('Supabase network error:', err); }
   }
 
@@ -2946,7 +2832,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (typeof supabaseClient === 'undefined' || !uid) return;
     try {
       let qy = supabaseClient.from('leads').select('id,data');
-      if (window.__role !== 'specialist' && window.__role !== 'consultant_sales') qy = qy.eq('user_id', uid);   // مشاور تخصصی: خودش + پرونده‌های منتقل‌شده (طبق RLS)
+      if (window.__role !== 'specialist') qy = qy.eq('user_id', uid);   // مشاور تخصصی: خودش + پرونده‌های منتقل‌شده (طبق RLS)
       const { data, error } = await qy.order('updated_at', { ascending: false });
       if (error) { console.error('Supabase fetch error:', error); return; }
       const remote = (data || []).map(r => r.data);
@@ -3011,23 +2897,19 @@ document.addEventListener('DOMContentLoaded', function () {
       const r = await supabaseClient.rpc('my_role');
       if (!r.error && r.data) role = r.data;
       window.__role = role;
-      window.__userEmail = (session.user.email || '').toLowerCase();
-      logActivity('ورود', 'سامانه', 'نقش: ' + role);
       const isAdmin = role === 'admin';
       window.__isAdmin = isAdmin;
       const allowed = ROLE_TABS[role] || ROLE_TABS.sales;
       document.querySelectorAll('[data-tab]').forEach(b => { b.style.display = allowed.includes(b.dataset.tab) ? '' : 'none'; });
       document.querySelectorAll('.tab-pane').forEach(p => { const t = p.id.replace('tab-', ''); p.style.display = allowed.includes(t) ? '' : 'none'; });
       await fetchLeadsFromSupabase(uid);
-      if (isAdmin) { await fetchCounselorsFromSupabase(); await refreshAdminData(); }
+      if (isAdmin) await refreshAdminData();
       switchTab(allowed[0]);
     } finally { window.__loginBusy = null; }
   };
   setTimeout(() => { if (window.__sessionActive) window.gilnaAfterLogin(); }, 0);
   window.gilnaOnLogout = function () { window.__isAdmin = false; allLeads = []; window.__loginBusy = null; };
   getEl('btnAdminRefresh')?.addEventListener('click', async () => { await refreshAdminData(); renderAdminPanel(); toast('اطلاعات از سرور به‌روزرسانی شد'); });
-  getEl('btnRefreshLogs')?.addEventListener('click', renderAdminLogs);
-  getEl('adminLogsSearch')?.addEventListener('input', renderAdminLogs);
 
   /* ==========================================================================
      ۲.۵ مدیریت مشاوران، نقش ادمین و آمار سه‌بعدی نئونی پنل مدیریت
@@ -3058,81 +2940,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function saveCounselors() {
     SafeStorage.set('gilna_counselors_v10', counselors);
-    syncCounselorsToSupabase(counselors);
-  }
-
-  async function logActivity(action, entity, details) {
-    if (typeof supabaseClient === 'undefined') return;
-    try {
-      const { error } = await supabaseClient.from('crm_logs')
-        .insert({ action, entity, details: String(details || '').slice(0, 500) });
-      if (error) console.error('Log error:', error);
-    } catch (err) { console.error('Log network error:', err); }
-  }
-
-  async function renderAdminLogs() {
-    const tbody = getEl('adminLogsTableBody');
-    if (!tbody || !window.__isAdmin || typeof supabaseClient === 'undefined') return;
-    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted)">در حال دریافت...</td></tr>';
-    const { data, error } = await supabaseClient.from('crm_logs')
-      .select('created_at,user_email,action,entity,details')
-      .order('created_at', { ascending: false }).limit(500);
-    if (error) {
-      console.error('Logs fetch error:', error);
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--danger)">خطا در دریافت لاگ‌ها</td></tr>';
-      return;
-    }
-    const q = (getEl('adminLogsSearch')?.value || '').trim().toLowerCase();
-    const rows = (data || []).filter(r => !q || `${r.user_email || ''} ${r.action || ''} ${r.entity || ''} ${r.details || ''}`.toLowerCase().includes(q));
-    tbody.innerHTML = rows.length
-      ? rows.map(r => `<tr>
-          <td dir="ltr" style="white-space:nowrap">${escHtml(new Date(r.created_at).toLocaleString('fa-IR'))}</td>
-          <td dir="ltr">${escHtml(r.user_email || '-')}</td>
-          <td>${escHtml(r.action || '')}</td>
-          <td>${escHtml(r.entity || '')}</td>
-          <td>${escHtml(r.details || '')}</td>
-        </tr>`).join('')
-      : '<tr><td colspan="5" style="text-align:center;color:var(--muted)">لاگی یافت نشد.</td></tr>';
-  }
-
-  async function syncCounselorsToSupabase(list) {
-    if (!window.__isAdmin || typeof supabaseClient === 'undefined') return;
-    try {
-      const rows = list.map(c => ({
-        id: String(c.id), name: c.name || '', role: c.role || '',
-        phone: c.phone || '', phone2: c.phone2 || '', emergency: c.emergency || '',
-        specialty: c.specialty || '', email: c.email || '', active: c.active !== false,
-        updated_at: new Date().toISOString()
-      }));
-      if (!rows.length) return;
-      const { error } = await supabaseClient.from('crm_counselors').upsert(rows);
-      if (error) { console.error('Counselor sync error:', error); toast('خطا در ذخیره مشاور در سرور'); }
-    } catch (err) { console.error('Counselor sync network error:', err); }
-  }
-
-  async function deleteCounselorFromSupabase(id) {
-    if (!window.__isAdmin || typeof supabaseClient === 'undefined') return;
-    const { error } = await supabaseClient.from('crm_counselors').delete().eq('id', String(id));
-    if (error) console.error('Counselor delete error:', error);
-  }
-
-  async function fetchCounselorsFromSupabase() {
-    if (!window.__isAdmin || typeof supabaseClient === 'undefined') return;
-    try {
-      const { data, error } = await supabaseClient.from('crm_counselors').select('*');
-      if (error) { console.error('Counselor fetch error:', error); return; }
-      if (!data || !data.length) {
-        // بار اول: لیست محلی به سرور منتقل می‌شود
-        await syncCounselorsToSupabase(counselors);
-        return;
-      }
-      counselors = data.map(r => ({
-        id: r.id, name: r.name || '', role: r.role || 'مشاور تخصصی',
-        phone: r.phone || '', phone2: r.phone2 || '', emergency: r.emergency || '',
-        specialty: r.specialty || '', email: r.email || '', active: r.active !== false
-      }));
-      SafeStorage.set('gilna_counselors_v10', counselors);
-    } catch (err) { console.error('Counselor fetch network error:', err); }
   }
 
   // اطمینان از اینکه نام هر مشاوری که در فایل‌های دانش‌آموز ثبت شده در لیست مشاوران دیده شود
@@ -3226,7 +3033,6 @@ document.addEventListener('DOMContentLoaded', function () {
           <td>
             <div style="font-weight:800;font-size:14.5px;color:var(--text)">${escHtml(c.name)}</div>
             <div style="font-size:12px;color:var(--muted)">${escHtml(c.specialty || 'همه رشته‌ها')} ${c.active === false ? '• <span style="color:var(--danger)">غیرفعال</span>' : ''}</div>
-            <div style="font-size:12px;color:var(--muted);direction:ltr;text-align:right">${c.phone ? `تلفن: ${escHtml(c.phone)}` : ''}${c.phone2 ? ` • دوم: ${escHtml(c.phone2)}` : ''}${c.emergency ? ` • اضطراری: ${escHtml(c.emergency)}` : ''}</div>
           </td>
           <td><span class="neon-num-pill ${roleClass}" style="font-size:12px">${escHtml(c.role)}</span></td>
           <td>
@@ -3343,15 +3149,12 @@ document.addEventListener('DOMContentLoaded', function () {
               <div style="font-size:13px;color:var(--muted);margin-top:4px;display:flex;gap:14px;flex-wrap:wrap">
                 <span>تخصص: <b>${escHtml(cObj.specialty || '-')}</b></span>
                 ${cObj.phone ? `<span>تلفن: <b dir="ltr">${escHtml(cObj.phone)}</b></span>` : ''}
-                ${cObj.phone2 ? `<span>شماره دوم: <b dir="ltr">${escHtml(cObj.phone2)}</b></span>` : ''}
-                ${cObj.emergency ? `<span>شماره اضطراری: <b dir="ltr">${escHtml(cObj.emergency)}</b></span>` : ''}
                 ${cObj.email ? `<span>ایمیل: <b dir="ltr">${escHtml(cObj.email)}</b></span>` : ''}
               </div>
             </div>
           </div>
           <div>
             ${cObj.phone ? renderCallLink(cObj.phone, 'تماس مستقیم با مشاور', 'student-call') : ''}
-            ${cObj.emergency ? renderCallLink(cObj.emergency, 'تماس اضطراری', 'student-call') : ''}
           </div>
         </div>
       `;
@@ -3425,7 +3228,7 @@ document.addEventListener('DOMContentLoaded', function () {
               ${renderCallLink(l.phone, 'دانش‌آموز', 'student-call')}
               ${renderCallLink(l.supporterPhone, 'حامی', 'supporter-call')}
               <button type="button" class="tool-chip" data-action="output" data-id="${escHtml(l.id)}" title="مشاهده پرونده">${I3D.file}</button>
-              <button type="button" class="tool-chip" data-action="edit" data-id="${escHtml(l.id)}" title="ویرایش">${I3D.pen}</button>
+              ${window.__isAdmin ? '' : `<button type="button" class="tool-chip" data-action="edit" data-id="${escHtml(l.id)}" title="ویرایش">${I3D.pen}</button>`}
             </div>
           </td>
         </tr>
@@ -3445,8 +3248,6 @@ document.addEventListener('DOMContentLoaded', function () {
         if (getEl('c_name')) getEl('c_name').value = c.name || '';
         if (getEl('c_role')) getEl('c_role').value = c.role || 'مشاور تخصصی';
         if (getEl('c_phone')) getEl('c_phone').value = c.phone || '';
-        if (getEl('c_phone2')) getEl('c_phone2').value = c.phone2 || '';
-        if (getEl('c_emergency')) getEl('c_emergency').value = c.emergency || '';
         if (getEl('c_specialty')) getEl('c_specialty').value = c.specialty || '';
         if (getEl('c_email')) getEl('c_email').value = c.email || '';
         if (getEl('c_active')) getEl('c_active').value = c.active === false ? 'false' : 'true';
@@ -3464,53 +3265,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const sel = getEl('cs_lead_select');
     if (!sel) return;
     const prev = sel.value;
-    const myEmail = window.__userEmail || '';
-    const visible = window.__isAdmin ? leads : leads.filter(l => (l.specialistEmail || '').toLowerCase() === myEmail);
     sel.innerHTML = '<option value="">-- انتخاب دانش‌آموز جهت اجرای جلسه مشاوره --</option>' +
-      visible.map(l => `<option value="${escHtml(l.id)}">${escHtml(l.name)} (${escHtml(l.grade || '-')} ${escHtml(l.major || '')}) — ${escHtml(l.status)}${window.__isAdmin && l.specialistName ? ' → ' + escHtml(l.specialistName) : ''}</option>`).join('');
-
+      leads.map(l => `<option value="${escHtml(l.id)}">${escHtml(l.name)} (${escHtml(l.grade || '-')} ${escHtml(l.major || '')}) — ${escHtml(l.status)}</option>`).join('');
     if (prev && leads.some(l => l.id === prev)) sel.value = prev;
     updateSpecialistVars();
   }
-
-  function assignOptionsHtml(l) {
-    const opts = counselors.filter(c => c.active !== false && c.name);
-    const cur = (l.specialistEmail || '').toLowerCase();
-    return '<option value="">ارجاع به مشاور...</option>' + opts.map(c => {
-      const em = (c.email || '').trim().toLowerCase();
-      const sel = em && em === cur ? ' selected' : '';
-      const label = em ? c.name : `${c.name} (ایمیل ثبت نشده)`;
-      return `<option value="${escHtml(em)}" data-name="${escHtml(c.name)}"${em ? '' : ' disabled'}${sel}>${escHtml(label)}</option>`;
-    }).join('');
-  }
-
-  async function assignLead(leadId, email, name) {
-    const l = leads.find(x => String(x.id) === String(leadId));
-    if (!l) return;
-    l.specialistEmail = email;
-    l.specialistName = name || email;
-    l.status = 'منتقل‌شده به مشاور تخصصی';
-    saveLeads();
-    try {
-      const { error } = await supabaseClient.from('leads')
-        .upsert({ id: String(l.id), data: l, updated_at: new Date().toISOString() });
-      if (error) { console.error('Assign error:', error); toast('ارجاع روی سرور ثبت نشد'); return; }
-    } catch (err) { console.error('Assign network error:', err); toast('ارجاع روی سرور ثبت نشد'); return; }
-    logActivity('ارجاع', 'پرونده دانش‌آموز', `${l.name} ← ${l.specialistName}`);
-    renderCRM();
-    populateSpecialistLeadSelect();
-    toast(`«${l.name}» به «${l.specialistName}» ارجاع شد`);
-  }
-
-  document.addEventListener('change', (e) => {
-    const sel = e.target;
-    if (!sel || !sel.matches || !sel.matches('[data-assign-lead]')) return;
-    if (!window.__isAdmin) { toast('فقط ادمین می‌تواند ارجاع دهد'); return; }
-    const email = sel.value;
-    if (!email) { toast('این مشاور ایمیل ندارد؛ ابتدا ایمیل او را در فرم مشاور ثبت کنید'); return; }
-    const opt = sel.options[sel.selectedIndex];
-    assignLead(sel.dataset.assignLead, email, opt?.dataset.name || email);
-  });
 
   function updateSpecialistVars() {
     const leadId = getEl('cs_lead_select')?.value || '';
@@ -3790,27 +3549,6 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   applyTheme(SafeStorage.get('gilna_theme', 'frost'));
 
-  function renderProfile() {
-    const box = getEl('profileBody');
-    if (!box) return;
-    const email = (window.__userEmail || '').toLowerCase();
-    const labels = { admin: 'مدیر کل (Admin)', sales: 'کارشناس فروش', consultant_sales: 'مشاور و کارشناس فروش', specialist: 'مشاور تخصصی' };
-    const me = counselors.find(c => (c.email || '').trim().toLowerCase() === email);
-    const assigned = leads.filter(l => (l.specialistEmail || '').toLowerCase() === email).length;
-    const row = (k, v) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">${k}</span><b dir="ltr">${escHtml(v || '-')}</b></div>`;
-    box.innerHTML = row('ایمیل ورود', email)
-      + row('نقش در سامانه', labels[window.__role] || window.__role)
-      + row('نام در فهرست مشاوران', me ? me.name : 'برای این ایمیل ثبت نشده')
-      + row('رشته / حوزه تخصصی', me ? me.specialty : '')
-      + row('شماره تماس', me ? me.phone : '')
-      + row('شماره دوم', me ? me.phone2 : '')
-      + row('شماره اضطراری', me ? me.emergency : '')
-      + row('تعداد پرونده‌های ثبت‌شده توسط من', String(leads.length))
-      + row('دانش‌آموزان ارجاع‌شده به من', String(assigned));
-  }
-
-  getEl('btnOpenLogs')?.addEventListener('click', () => { openModal('logsModal'); renderAdminLogs(); });
-
   function switchTab(tab) {
     const allowedTabs = ROLE_TABS[window.__role] || ROLE_TABS.sales;
     if (!allowedTabs.includes(tab)) return;
@@ -3821,13 +3559,11 @@ document.addEventListener('DOMContentLoaded', function () {
       if (getEl('counselorProfileView')) getEl('counselorProfileView').style.display = 'none';
       renderAdminPanel();
       if (window.__isAdmin) refreshAdminData().then(renderAdminPanel);
-      renderAdminLogs();
     }
     if (tab === 'counselor_script') populateSpecialistLeadSelect();
     if (tab === 'crm') renderCRM();
     if (tab === 'schedule') renderSchedule();
     if (tab === 'backup') renderFontManagerUI();
-    if (tab === 'profile') renderProfile();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -3977,14 +3713,8 @@ document.addEventListener('DOMContentLoaded', function () {
     toast('فرم برای فایل جدید آماده شد');
   }
 
-  function stripMeta(o) {
-    const r = {};
-    Object.keys(o || {}).forEach(k => { if (!k.startsWith('_')) r[k] = o[k]; });
-    return r;
-  }
-
   function editLeadById(id) {
-    const l = leads.find(x => x.id === id) || allLeads.find(x => x.id === id);
+    const l = leads.find(x => x.id === id);
     if (!l) return;
     if (getEl('editId')) getEl('editId').value = l.id;
     const map = {
@@ -4019,6 +3749,9 @@ document.addEventListener('DOMContentLoaded', function () {
   /* ==========================================================================
      ۷. رندر داشبورد CRM (با باکس یادآوری روی کارت + تماس مستقیم دانش‌آموز و حامی)
      ========================================================================== */
+  function crmSource() { return window.__isAdmin ? allLeads : leads; }
+  function todayWeekdayName() { return ['یکشنبه','دوشنبه','سه\u200cشنبه','چهارشنبه','پنج\u200cشنبه','جمعه','شنبه'][new Date().getDay()]; }
+
   function renderCRM() {
     const kpiGrid = getEl('kpiGrid');
     const grid = getEl('leadsGrid');
@@ -4026,9 +3759,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const tableBody = getEl('crmTableBody');
     if (!kpiGrid || !grid || !tableWrap || !tableBody) return;
 
-    const total = leads.length;
-    const fixed = leads.filter(l => l.status === 'جلسه فیکس شد').length;
-    const reg = leads.filter(l => l.status === 'ثبت‌نام قطعی').length;
+    const src = crmSource();
+    const own = new Set(leads.map(x => x.id));
+    const total = src.length;
+    const fixed = src.filter(l => l.status === 'جلسه فیکس شد').length;
+    const reg = src.filter(l => l.status === 'ثبت‌نام قطعی').length;
     const rate = total ? Math.round((reg / total) * 100) : 0;
 
     kpiGrid.innerHTML = `
@@ -4051,9 +3786,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const st = getEl('filterStatus')?.value || '';
     const mj = getEl('filterMajor')?.value || '';
 
-    const list = leads.filter(l => {
+    const list = src.filter(l => {
       const hay = `${l.name} ${l.phone} ${l.supporterPhone} ${l.location} ${l.bug} ${l.counselor || ''} ${l.reminder || ''}`.toLowerCase();
-      return (!q || hay.includes(q)) && (!fc || (l.counselor || '').trim() === fc) && (!st || l.status === st) && (!mj || l.major === mj);
+      return (!q || hay.includes(q)) && (!fc || effCounselor(l) === fc) && (!st || l.status === st) && (!mj || l.major === mj);
     });
 
     if (crmViewMode === 'cards') {
@@ -4089,13 +3824,10 @@ document.addEventListener('DOMContentLoaded', function () {
               <span class="reminder-title">${I3D.note} یادآوری</span>
               <span class="reminder-saved" data-rem-saved="${escHtml(l.id)}">ذخیره شد ✓</span>
             </div>
-            <textarea class="reminder-input" data-reminder-id="${escHtml(l.id)}" placeholder="یادداشت پیگیری یا یادآوری مخصوص این دانش‌آموز...">${escHtml(l.reminder || '')}</textarea>
+            <textarea class="reminder-input" data-reminder-id="${escHtml(l.id)}" ${own.has(l.id) ? '' : 'disabled'} placeholder="یادداشت پیگیری یا یادآوری مخصوص این دانش‌آموز...">${escHtml(l.reminder || '')}</textarea>
           </div>
 
-          <select class="quick-status-sel" data-quick-status="${escHtml(l.id)}">${statusOpts}</select>
-          ${window.__isAdmin
-            ? `<select class="quick-status-sel" data-assign-lead="${escHtml(l.id)}">${assignOptionsHtml(l)}</select>`
-            : (l.specialistName ? `<div class="lead-meta"><span class="meta-item">مشاور ارجاع‌شده: ${escHtml(l.specialistName)}</span></div>` : '')}
+          <select class="quick-status-sel" data-quick-status="${escHtml(l.id)}" ${own.has(l.id) ? '' : 'disabled'}>${statusOpts}</select>
 
           <div class="lead-calls-row">
             ${renderCallLink(l.phone, 'تماس با دانش‌آموز', 'student-call')}
@@ -4103,8 +3835,8 @@ document.addEventListener('DOMContentLoaded', function () {
           </div>
           <div class="lead-actions">
             <button type="button" data-action="output" data-id="${escHtml(l.id)}">${I3D.file} خروجی</button>
-            <button type="button" data-action="edit" data-id="${escHtml(l.id)}">${I3D.pen} ویرایش</button>
-            <button type="button" class="btn-danger" data-action="delete" data-id="${escHtml(l.id)}" title="حذف">${I3D.trash}</button>
+            ${own.has(l.id) ? `<button type="button" data-action="edit" data-id="${escHtml(l.id)}">${I3D.pen} ویرایش</button>` : ''}
+            ${own.has(l.id) ? `<button type="button" class="btn-danger" data-action="delete" data-id="${escHtml(l.id)}" title="حذف">${I3D.trash}</button>` : ''}
           </div>
         </div>`;
       }).join('');
@@ -4120,14 +3852,10 @@ document.addEventListener('DOMContentLoaded', function () {
         return `
         <tr>
           <td><b>${escHtml(l.name)}</b><div style="font-size:12px;color:var(--muted)">${escHtml(l.location || '')}</div></td>
-          <td>
-            ${window.__isAdmin
-              ? `<select class="quick-status-sel" data-assign-lead="${escHtml(l.id)}" style="min-width:160px">${assignOptionsHtml(l)}</select>`
-              : `<span style="font-size:12.5px;color:var(--accent)">${escHtml(l.specialistName || l.counselor || 'ثبت نشده')}</span>`}
-          </td>
+          <td><span style="font-size:12.5px;color:var(--accent)">${escHtml(l.counselor || 'ثبت نشده')}</span></td>
           <td>${escHtml(l.grade || '-')} ${escHtml(l.major || '')}</td>
           <td><span class="status-pill">${escHtml(l.schedDay)} - ${escHtml(l.schedTime)}</span></td>
-          <td><button type="button" class="reminder-preview-btn" data-open-rem="${escHtml(l.id)}">${escHtml(remText)}</button></td>
+          <td>${own.has(l.id) ? `<button type="button" class="reminder-preview-btn" data-open-rem="${escHtml(l.id)}">${escHtml(remText)}</button>` : `<span class="reminder-preview-btn" style="cursor:default">${escHtml(remText)}</span>`}</td>
           <td>${escHtml(l.status)}</td>
           <td>
             <div class="table-actions">
@@ -4138,8 +3866,8 @@ document.addEventListener('DOMContentLoaded', function () {
           <td>
             <div class="table-actions">
               <button type="button" class="tool-chip" data-action="output" data-id="${escHtml(l.id)}">${I3D.file}</button>
-              <button type="button" class="tool-chip" data-action="edit" data-id="${escHtml(l.id)}">${I3D.pen}</button>
-              <button type="button" class="tool-chip btn-danger" data-action="delete" data-id="${escHtml(l.id)}">${I3D.trash}</button>
+              ${own.has(l.id) ? `<button type="button" class="tool-chip" data-action="edit" data-id="${escHtml(l.id)}">${I3D.pen}</button>` : ''}
+              ${own.has(l.id) ? `<button type="button" class="tool-chip btn-danger" data-action="delete" data-id="${escHtml(l.id)}">${I3D.trash}</button>` : ''}
             </div>
           </td>
         </tr>`;
@@ -4154,13 +3882,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const tb = getEl('schedTableBody');
     const sc = getEl('schedCards');
     if (!tb || !sc) return;
+    document.querySelectorAll('#schedDayFilter button').forEach(b => b.classList.toggle('active', b.dataset.day === activeSchedDay));
 
-    const list = leads
+    const list = crmSource()
       .filter(l => l.schedDay && l.schedTime && (activeSchedDay === 'همه' || l.schedDay === activeSchedDay))
       .sort((a, b) => (a.schedTime || '').localeCompare(b.schedTime || ''));
 
     if (!list.length) {
-      tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted)">جلسه‌ای برای این روز ثبت نشده است.</td></tr>';
+      tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted)">جلسه‌ای برای این روز ثبت نشده است.</td></tr>';
       sc.innerHTML = '<div style="text-align:center;color:var(--muted);padding:16px">جلسه‌ای برای این روز ثبت نشده است.</div>';
       return;
     }
@@ -4169,6 +3898,7 @@ document.addEventListener('DOMContentLoaded', function () {
       <tr>
         <td><b>${escHtml(l.name)}</b></td>
         <td><span class="status-pill">${escHtml(l.schedDay)} - ${escHtml(l.schedTime)}</span></td>
+        <td>${escHtml(effCounselor(l) || 'ثبت نشده')}</td>
         <td>${escHtml(l.grade || '-')} ${escHtml(l.major || '')}</td>
         <td dir="ltr" style="text-align:right">${escHtml(l.phone || '-')}</td>
         <td>
@@ -4186,7 +3916,10 @@ document.addEventListener('DOMContentLoaded', function () {
         <div class="lead-meta">
           <span class="meta-item">${I3D.grad} ${escHtml(l.grade || '-')} ${escHtml(l.major || '')}</span>
           <span class="meta-item">${I3D.phone} ${escHtml(l.phone || '-')}</span>
+          <span class="meta-item">${I3D.pen} مشاور: ${escHtml(effCounselor(l) || 'ثبت نشده')}</span>
+          <span class="meta-item">وضعیت: ${escHtml(l.status)}</span>
         </div>
+        ${l.reminder ? `<div class="lead-bug">${I3D.note} <span>${escHtml(l.reminder)}</span></div>` : ''}
         <div class="lead-calls-row">
           ${renderCallLink(l.phone, 'تماس با دانش‌آموز', 'student-call')}
           ${renderCallLink(l.supporterPhone, 'تماس با حامی', 'supporter-call')}
@@ -4422,9 +4155,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const phone = (getEl('f_phone')?.value || '').trim();
     if (!name) { toast('نام دانش‌آموز را وارد کنید'); getEl('f_name')?.focus(); return; }
     const id = (getEl('editId')?.value || '') || ('id-' + Date.now());
-    const existing = leads.find(x => x.id === id) || allLeads.find(x => x.id === id);
+    const existing = leads.find(x => x.id === id);
     const lead = {
-      ...stripMeta(existing || {}),
       id, name, phone,
       location: (getEl('f_location')?.value || '').trim(),
       grade: getEl('f_grade')?.value || '',
@@ -4461,13 +4193,9 @@ document.addEventListener('DOMContentLoaded', function () {
       date: existing ? existing.date : getTodayJalali()
     };
     const idx = leads.findIndex(x => x.id === id);
-    const aIdx = allLeads.findIndex(x => x.id === id);
-    if (idx >= 0) leads[idx] = lead;
-    else if (aIdx < 0) leads.unshift(lead);
-    if (aIdx >= 0) allLeads[aIdx] = { ...allLeads[aIdx], ...lead };
+    if (idx >= 0) leads[idx] = lead; else leads.unshift(lead);
     saveLeads();
     syncLeadToSupabase(lead);
-    if (window.__isAdmin) refreshAdminData().then(renderAdminPanel);
     if (getEl('editId')) getEl('editId').value = '';
     openOutputModal(lead);
     toast('فایل با موفقیت در سامانه ثبت شد');
@@ -4476,7 +4204,6 @@ document.addEventListener('DOMContentLoaded', function () {
   /* تأیید حذف */
   getEl('btnConfirmYes')?.addEventListener('click', () => {
     if (pendingDelete) {
-      { const _l = leads.find(x => x.id === pendingDelete); logActivity('حذف', 'پرونده دانش‌آموز', _l ? _l.name : pendingDelete); }
       leads = leads.filter(x => x.id !== pendingDelete);
       saveLeads();
       deleteLeadFromSupabase(pendingDelete);
@@ -4612,8 +4339,6 @@ document.addEventListener('DOMContentLoaded', function () {
       name,
       role: getEl('c_role')?.value || 'مشاور تخصصی',
       phone: (getEl('c_phone')?.value || '').trim(),
-      phone2: (getEl('c_phone2')?.value || '').trim(),
-      emergency: (getEl('c_emergency')?.value || '').trim(),
       specialty: (getEl('c_specialty')?.value || '').trim(),
       email: (getEl('c_email')?.value || '').trim(),
       active: (getEl('c_active')?.value || 'true') === 'true'
@@ -4630,7 +4355,6 @@ document.addEventListener('DOMContentLoaded', function () {
       counselors.push(record);
     }
     saveCounselors();
-    logActivity(editId ? 'ویرایش' : 'افزودن', 'مشاور', name);
     closeModal('counselorModal');
     renderAdminPanel();
     if (selectedProfileCounselorId === record.id) {
@@ -4657,8 +4381,6 @@ document.addEventListener('DOMContentLoaded', function () {
       if (target) {
         counselors = counselors.filter(x => x.id !== cid);
         saveCounselors();
-        deleteCounselorFromSupabase(cid);
-        logActivity('حذف', 'مشاور', target.name);
         renderAdminPanel();
         toast(`مشاور «${target.name}» از لیست حذف شد`);
       }
