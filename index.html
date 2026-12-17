@@ -1492,6 +1492,175 @@ form,.card,.qa-block,.field,.time-box,.time-grid-ltr,.stepper{
        تب ۰: پنل مدیریتی ادمین (آمار سه‌بعدی نئونی + لیست مشاوران + پروفایل اختصاصی)
        ====================================================================== -->
   <section id="tab-admin" class="tab-pane active">
+    <div class="card" style="margin-bottom:16px">
+      <div style="font-size:16px;font-weight:700;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <svg class="ico3d ico3d-head"><use href="#i-file"/></svg>لاگ فعالیت‌ها (ورود، ثبت و ویرایش پرونده‌ها و مشاوران، حذف)
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <input id="adminLogsSearch" placeholder="جستجو در لاگ‌ها..." style="min-height:40px;padding:6px 12px;border-radius:10px;background:var(--input);border:1px solid var(--border);font-size:13px;flex:1;min-width:200px">
+        <button type="button" class="btn-secondary" id="btnRefreshLogs">به‌روزرسانی لاگ‌ها</button>
+      </div>
+      <div class="neon-3d-table-wrap">
+        <table class="neon-3d-table">
+          <thead>
+            <tr>
+              <th>زمان</th>
+              <th>کاربر</th>
+              <th>عملیات</th>
+              <th>بخش</th>
+              <th>جزئیات</th>
+            </tr>
+          </thead>
+          <tbody id="adminLogsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:16px;font-weight:700;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:8px">
+        <svg class="ico3d ico3d-head"><use href="#i-shield"/></svg>کد SQL ساخت جداول پنل مدیریت و نقش‌ها در Supabase
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-top:0">
+        پرونده‌ها هم روی مرورگر و هم در Supabase ذخیره می‌شوند. هر مشاور فقط پرونده‌های خودش را می‌بیند و مدیر کل همه را می‌بیند. کد زیر را یک‌بار در بخش SQL Editor اجرا کنید (ایمیل ادمین را در خط آخر بنویسید):
+      </p>
+      <pre class="output-pre" id="supabaseSqlCode" dir="ltr" style="font-size:12px;max-height:200px">-- ============================================================
+-- راه‌اندازی دسترسی: هر مشاور فقط پرونده‌های خودش، ادمین همه را می‌بیند
+-- این فایل را یک‌بار در Supabase &gt; SQL Editor اجرا کنید.
+-- ============================================================
+
+-- ۱) جدول ادمین‌ها
+create table if not exists public.admins (
+  user_id uuid primary key references auth.users(id) on delete cascade
+);
+alter table public.admins enable row level security;
+
+-- ۲) ستون مالک پرونده (برای ردیف‌های جدید خودکار پر می‌شود)
+alter table public.leads add column if not exists user_id uuid default auth.uid();
+
+-- ۳) تابع تشخیص ادمین
+create or replace function public.is_admin()
+returns boolean
+language sql stable security definer
+set search_path = public
+as $$
+  select exists (select 1 from public.admins where user_id = auth.uid());
+$$;
+
+-- ۴) تابع لیست کاربران (فقط برای ادمین) تا ایمیل هر مشاور در آمار دیده شود
+create or replace function public.admin_list_users()
+returns table (id uuid, email text)
+language plpgsql stable security definer
+set search_path = public, auth
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'forbidden';
+  end if;
+  return query select u.id, u.email::text from auth.users u;
+end;
+$$;
+revoke all on function public.admin_list_users() from public, anon;
+grant execute on function public.admin_list_users() to authenticated;
+grant execute on function public.is_admin() to authenticated;
+
+-- ۵) دسترسی‌ها
+grant select, insert, update, delete on public.leads to authenticated;
+grant select on public.admins to authenticated;
+
+-- ۶) سیاست‌های جدول admins
+drop policy if exists "admins_self" on public.admins;
+create policy "admins_self" on public.admins for select to authenticated
+  using (user_id = auth.uid());
+
+-- ۷) سیاست‌های جدول leads (جایگزین سیاست‌های قبلی)
+alter table public.leads enable row level security;
+drop policy if exists "leads_select" on public.leads;
+drop policy if exists "leads_insert" on public.leads;
+drop policy if exists "leads_update" on public.leads;
+drop policy if exists "leads_delete" on public.leads;
+
+create policy "leads_select" on public.leads for select to authenticated
+  using (user_id = auth.uid() or public.is_admin());
+create policy "leads_insert" on public.leads for insert to authenticated
+  with check (user_id = auth.uid());
+create policy "leads_update" on public.leads for update to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "leads_delete" on public.leads for delete to authenticated
+  using (user_id = auth.uid());
+
+-- ۸) پرونده‌های تستیِ قبلی که مالک ندارند را به یک کاربر بدهید (اختیاری):
+-- update public.leads set user_id = (select id from auth.users where email = 'counselor@example.com') where user_id is null;
+
+-- ۸.۵) نقش هر کاربر: specialist، sales یا consultant_sales (کاربری که نقش ندارد = sales)
+create table if not exists public.crm_user_roles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  role text not null check (role in ('specialist', 'sales', 'consultant_sales'))
+);
+alter table public.crm_user_roles enable row level security;
+drop policy if exists "roles_self" on public.crm_user_roles;
+create policy "roles_self" on public.crm_user_roles for select to authenticated
+  using (user_id = auth.uid());
+
+create or replace function public.my_role()
+returns text
+language plpgsql stable security definer
+set search_path = public
+as $$
+begin
+  if public.is_admin() then return 'admin'; end if;
+  return coalesce((select role from public.crm_user_roles where user_id = auth.uid()), 'sales');
+end;
+$$;
+grant execute on function public.my_role() to authenticated;
+
+-- ۸.۶) جدول مشاوران (فقط ادمین می‌تواند تغییر دهد)
+create table if not exists public.crm_counselors (
+  id text primary key,
+  name text not null,
+  role text,
+  phone text,
+  phone2 text,
+  emergency text,
+  specialty text,
+  email text,
+  active boolean default true,
+  updated_at timestamptz default now()
+);
+alter table public.crm_counselors enable row level security;
+drop policy if exists "counselors_select" on public.crm_counselors;
+drop policy if exists "counselors_write" on public.crm_counselors;
+create policy "counselors_select" on public.crm_counselors for select to authenticated
+  using (public.is_admin());
+create policy "counselors_write" on public.crm_counselors for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+grant select, insert, update, delete on public.crm_counselors to authenticated;
+
+-- ۸.۷) جدول لاگ فعالیت‌ها
+create table if not exists public.crm_logs (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  user_id uuid default auth.uid(),
+  user_email text default (auth.jwt() ->> 'email'),
+  action text,
+  entity text,
+  details text
+);
+alter table public.crm_logs enable row level security;
+drop policy if exists "logs_insert" on public.crm_logs;
+drop policy if exists "logs_select" on public.crm_logs;
+create policy "logs_insert" on public.crm_logs for insert to authenticated
+  with check (user_id = auth.uid());
+create policy "logs_select" on public.crm_logs for select to authenticated
+  using (public.is_admin());
+grant select, insert on public.crm_logs to authenticated;
+grant usage, select on sequence public.crm_logs_id_seq to authenticated;
+
+-- ۹) تعریف ادمین: ایمیل خودتان را بنویسید و این خط را اجرا کنید
+-- insert into public.admins (user_id) select id from auth.users where email = 'ADMIN_EMAIL_HERE' on conflict do nothing;
+</pre>
+      <button type="button" class="btn-secondary" id="btnCopySql"><svg class="ico3d ico3d-sm"><use href="#i-copy"/></svg>کپی کد SQL سوپابیس</button>
+    </div>
+
     <!-- نوار وضعیت ادمین و دسترسی سریع به تمام پنل‌ها -->
     <div class="admin-role-banner">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -2406,130 +2575,6 @@ form,.card,.qa-block,.field,.time-box,.time-grid-ltr,.stepper{
     </div>
   </section>
 
-    <div class="card">
-      <div style="font-size:16px;font-weight:700;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:8px">
-        <svg class="ico3d ico3d-head"><use href="#i-shield"/></svg>کد SQL ساخت جداول پنل مدیریت و نقش‌ها در Supabase
-      </div>
-      <p style="font-size:13px;color:var(--muted);margin-top:0">
-        پرونده‌ها هم روی مرورگر و هم در Supabase ذخیره می‌شوند. هر مشاور فقط پرونده‌های خودش را می‌بیند و مدیر کل همه را می‌بیند. کد زیر را یک‌بار در بخش SQL Editor اجرا کنید (ایمیل ادمین را در خط آخر بنویسید):
-      </p>
-      <pre class="output-pre" id="supabaseSqlCode" dir="ltr" style="font-size:12px;max-height:200px">-- ============================================================
--- راه‌اندازی دسترسی: هر مشاور فقط پرونده‌های خودش، ادمین همه را می‌بیند
--- این فایل را یک‌بار در Supabase &gt; SQL Editor اجرا کنید.
--- ============================================================
-
--- ۱) جدول ادمین‌ها
-create table if not exists public.admins (
-  user_id uuid primary key references auth.users(id) on delete cascade
-);
-alter table public.admins enable row level security;
-
--- ۲) ستون مالک پرونده (برای ردیف‌های جدید خودکار پر می‌شود)
-alter table public.leads add column if not exists user_id uuid default auth.uid();
-
--- ۳) تابع تشخیص ادمین
-create or replace function public.is_admin()
-returns boolean
-language sql stable security definer
-set search_path = public
-as $$
-  select exists (select 1 from public.admins where user_id = auth.uid());
-$$;
-
--- ۴) تابع لیست کاربران (فقط برای ادمین) تا ایمیل هر مشاور در آمار دیده شود
-create or replace function public.admin_list_users()
-returns table (id uuid, email text)
-language plpgsql stable security definer
-set search_path = public, auth
-as $$
-begin
-  if not public.is_admin() then
-    raise exception 'forbidden';
-  end if;
-  return query select u.id, u.email::text from auth.users u;
-end;
-$$;
-revoke all on function public.admin_list_users() from public, anon;
-grant execute on function public.admin_list_users() to authenticated;
-grant execute on function public.is_admin() to authenticated;
-
--- ۵) دسترسی‌ها
-grant select, insert, update, delete on public.leads to authenticated;
-grant select on public.admins to authenticated;
-
--- ۶) سیاست‌های جدول admins
-drop policy if exists "admins_self" on public.admins;
-create policy "admins_self" on public.admins for select to authenticated
-  using (user_id = auth.uid());
-
--- ۷) سیاست‌های جدول leads (جایگزین سیاست‌های قبلی)
-alter table public.leads enable row level security;
-drop policy if exists "leads_select" on public.leads;
-drop policy if exists "leads_insert" on public.leads;
-drop policy if exists "leads_update" on public.leads;
-drop policy if exists "leads_delete" on public.leads;
-
-create policy "leads_select" on public.leads for select to authenticated
-  using (user_id = auth.uid() or public.is_admin());
-create policy "leads_insert" on public.leads for insert to authenticated
-  with check (user_id = auth.uid());
-create policy "leads_update" on public.leads for update to authenticated
-  using (user_id = auth.uid()) with check (user_id = auth.uid());
-create policy "leads_delete" on public.leads for delete to authenticated
-  using (user_id = auth.uid());
-
--- ۸) پرونده‌های تستیِ قبلی که مالک ندارند را به یک کاربر بدهید (اختیاری):
--- update public.leads set user_id = (select id from auth.users where email = 'counselor@example.com') where user_id is null;
-
--- ۸.۵) نقش هر کاربر: specialist، sales یا consultant_sales (کاربری که نقش ندارد = sales)
-create table if not exists public.crm_user_roles (
-  user_id uuid primary key references auth.users(id) on delete cascade,
-  role text not null check (role in ('specialist', 'sales', 'consultant_sales'))
-);
-alter table public.crm_user_roles enable row level security;
-drop policy if exists "roles_self" on public.crm_user_roles;
-create policy "roles_self" on public.crm_user_roles for select to authenticated
-  using (user_id = auth.uid());
-
-create or replace function public.my_role()
-returns text
-language plpgsql stable security definer
-set search_path = public
-as $$
-begin
-  if public.is_admin() then return 'admin'; end if;
-  return coalesce((select role from public.crm_user_roles where user_id = auth.uid()), 'sales');
-end;
-$$;
-grant execute on function public.my_role() to authenticated;
-
--- ۸.۶) جدول مشاوران (فقط ادمین می‌تواند تغییر دهد)
-create table if not exists public.crm_counselors (
-  id text primary key,
-  name text not null,
-  role text,
-  phone text,
-  phone2 text,
-  emergency text,
-  specialty text,
-  email text,
-  active boolean default true,
-  updated_at timestamptz default now()
-);
-alter table public.crm_counselors enable row level security;
-drop policy if exists "counselors_select" on public.crm_counselors;
-drop policy if exists "counselors_write" on public.crm_counselors;
-create policy "counselors_select" on public.crm_counselors for select to authenticated
-  using (public.is_admin());
-create policy "counselors_write" on public.crm_counselors for all to authenticated
-  using (public.is_admin()) with check (public.is_admin());
-grant select, insert, update, delete on public.crm_counselors to authenticated;
-
--- ۹) تعریف ادمین: ایمیل خودتان را بنویسید و این خط را اجرا کنید
--- insert into public.admins (user_id) select id from auth.users where email = 'ADMIN_EMAIL_HERE' on conflict do nothing;
-</pre>
-      <button type="button" class="btn-secondary" id="btnCopySql"><svg class="ico3d ico3d-sm"><use href="#i-copy"/></svg>کپی کد SQL سوپابیس</button>
-    </div>
 
 </main>
 <!-- دکمه شناور بهانه‌های رایج -->
@@ -2860,7 +2905,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const { error } = await supabaseClient.from('leads')
         .upsert({ id: String(lead.id), data: lead, updated_at: new Date().toISOString() });
       if (error) { console.error('Supabase save error:', error); toast('⚠ ذخیره روی سرور انجام نشد؛ دوباره وارد شوید'); }
-      else console.log('Synced to Supabase:', lead.id);
+      else { console.log('Synced to Supabase:', lead.id); logActivity('ذخیره', 'پرونده دانش‌آموز', lead.name || lead.id); }
     } catch (err) { console.error('Supabase network error:', err); }
   }
 
@@ -2952,6 +2997,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const r = await supabaseClient.rpc('my_role');
       if (!r.error && r.data) role = r.data;
       window.__role = role;
+      logActivity('ورود', 'سامانه', 'نقش: ' + role);
       const isAdmin = role === 'admin';
       window.__isAdmin = isAdmin;
       const allowed = ROLE_TABS[role] || ROLE_TABS.sales;
@@ -2965,6 +3011,8 @@ document.addEventListener('DOMContentLoaded', function () {
   setTimeout(() => { if (window.__sessionActive) window.gilnaAfterLogin(); }, 0);
   window.gilnaOnLogout = function () { window.__isAdmin = false; allLeads = []; window.__loginBusy = null; };
   getEl('btnAdminRefresh')?.addEventListener('click', async () => { await refreshAdminData(); renderAdminPanel(); toast('اطلاعات از سرور به‌روزرسانی شد'); });
+  getEl('btnRefreshLogs')?.addEventListener('click', renderAdminLogs);
+  getEl('adminLogsSearch')?.addEventListener('input', renderAdminLogs);
 
   /* ==========================================================================
      ۲.۵ مدیریت مشاوران، نقش ادمین و آمار سه‌بعدی نئونی پنل مدیریت
@@ -2996,6 +3044,40 @@ document.addEventListener('DOMContentLoaded', function () {
   function saveCounselors() {
     SafeStorage.set('gilna_counselors_v10', counselors);
     syncCounselorsToSupabase(counselors);
+  }
+
+  async function logActivity(action, entity, details) {
+    if (typeof supabaseClient === 'undefined') return;
+    try {
+      const { error } = await supabaseClient.from('crm_logs')
+        .insert({ action, entity, details: String(details || '').slice(0, 500) });
+      if (error) console.error('Log error:', error);
+    } catch (err) { console.error('Log network error:', err); }
+  }
+
+  async function renderAdminLogs() {
+    const tbody = getEl('adminLogsTableBody');
+    if (!tbody || !window.__isAdmin || typeof supabaseClient === 'undefined') return;
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted)">در حال دریافت...</td></tr>';
+    const { data, error } = await supabaseClient.from('crm_logs')
+      .select('created_at,user_email,action,entity,details')
+      .order('created_at', { ascending: false }).limit(500);
+    if (error) {
+      console.error('Logs fetch error:', error);
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--danger)">خطا در دریافت لاگ‌ها</td></tr>';
+      return;
+    }
+    const q = (getEl('adminLogsSearch')?.value || '').trim().toLowerCase();
+    const rows = (data || []).filter(r => !q || `${r.user_email || ''} ${r.action || ''} ${r.entity || ''} ${r.details || ''}`.toLowerCase().includes(q));
+    tbody.innerHTML = rows.length
+      ? rows.map(r => `<tr>
+          <td dir="ltr" style="white-space:nowrap">${escHtml(new Date(r.created_at).toLocaleString('fa-IR'))}</td>
+          <td dir="ltr">${escHtml(r.user_email || '-')}</td>
+          <td>${escHtml(r.action || '')}</td>
+          <td>${escHtml(r.entity || '')}</td>
+          <td>${escHtml(r.details || '')}</td>
+        </tr>`).join('')
+      : '<tr><td colspan="5" style="text-align:center;color:var(--muted)">لاگی یافت نشد.</td></tr>';
   }
 
   async function syncCounselorsToSupabase(list) {
@@ -3661,6 +3743,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (getEl('counselorProfileView')) getEl('counselorProfileView').style.display = 'none';
       renderAdminPanel();
       if (window.__isAdmin) refreshAdminData().then(renderAdminPanel);
+      renderAdminLogs();
     }
     if (tab === 'counselor_script') populateSpecialistLeadSelect();
     if (tab === 'crm') renderCRM();
@@ -4296,6 +4379,7 @@ document.addEventListener('DOMContentLoaded', function () {
   /* تأیید حذف */
   getEl('btnConfirmYes')?.addEventListener('click', () => {
     if (pendingDelete) {
+      { const _l = leads.find(x => x.id === pendingDelete); logActivity('حذف', 'پرونده دانش‌آموز', _l ? _l.name : pendingDelete); }
       leads = leads.filter(x => x.id !== pendingDelete);
       saveLeads();
       deleteLeadFromSupabase(pendingDelete);
@@ -4449,6 +4533,7 @@ document.addEventListener('DOMContentLoaded', function () {
       counselors.push(record);
     }
     saveCounselors();
+    logActivity(editId ? 'ویرایش' : 'افزودن', 'مشاور', name);
     closeModal('counselorModal');
     renderAdminPanel();
     if (selectedProfileCounselorId === record.id) {
@@ -4476,6 +4561,7 @@ document.addEventListener('DOMContentLoaded', function () {
         counselors = counselors.filter(x => x.id !== cid);
         saveCounselors();
         deleteCounselorFromSupabase(cid);
+        logActivity('حذف', 'مشاور', target.name);
         renderAdminPanel();
         toast(`مشاور «${target.name}» از لیست حذف شد`);
       }
